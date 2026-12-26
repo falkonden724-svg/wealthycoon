@@ -1,231 +1,60 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <title>Telegram Mini App</title>
-    <style>
-        body {
-            margin: 0;
-            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #000;
-            color: #fff;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px;
-        }
-        .container {
-            width: 100%;
-            max-width: 600px;
-            background-color: #111;
-            border-radius: 20px;
-            padding: 30px;
-            box-shadow: 0 0 20px #000;
-        }
-        h1 {
-            color: #0f0;
-            margin-bottom: 20px;
-        }
-        .goal {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 30px;
-        }
-        .goal label {
-            font-size: 16px;
-            color: #ccc;
-        }
-        .goal select {
-            padding: 10px;
-            border: none;
-            border-radius: 10px;
-            background-color: #222;
-            color: #0f0;
-            font-size: 16px;
-        }
-        .slider-container {
-            margin-bottom: 30px;
-        }
-        .slider-container label {
-            font-size: 16px;
-            color: #ccc;
-            margin-bottom: 10px;
-        }
-        .slider {
-            width: 100%;
-            height: 10px;
-            background-color: #333;
-            border-radius: 5px;
-            position: relative;
-        }
-        .slider::before {
-            content: "";
-            position: absolute;
-            width: 20px;
-            height: 20px;
-            background-color: #0f0;
-            border-radius: 50%;
-            top: -5px;
-            left: 0;
-        }
-        .slider input {
-            position: absolute;
-            opacity: 0;
-            width: 100%;
-            height: 100%;
-        }
-        .slider input::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 20px;
-            height: 20px;
-            background-color: #0f0;
-            border-radius: 50%;
-            cursor: pointer;
-        }
-        .result {
-            margin-bottom: 30px;
-        }
-        .result label {
-            font-size: 16px;
-            color: #ccc;
-            margin-bottom: 10px;
-        }
-        .result span {
-            font-size: 20px;
-            color: #0f0;
-        }
-        .graph {
-            width: 100%;
-            height: 300px;
-            background-color: #222;
-            border-radius: 10px;
-            overflow: hidden;
-            margin-bottom: 30px;
-        }
-        .graph svg {
-            width: 100%;
-            height: 100%;
-        }
-        .simulate {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 30px;
-        }
-        .simulate button {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 10px;
-            background-color: #0f0;
-            color: #000;
-            font-size: 16px;
-            cursor: pointer;
-            transition: background-color 0.3s;
-        }
-        .simulate button:hover {
-            background-color: #0f0;
-        }
-        .start {
-            padding: 15px 20px;
-            border: none;
-            border-radius: 10px;
-            background-color: #0f0;
-            color: #000;
-            font-size: 16px;
-            cursor: pointer;
-            transition: background-color 0.3s;
-        }
-        .start:hover {
-            background-color: #0f0;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h1>Telegram Mini App</h1>
-        <div class="goal">
-            <label>Выберите цель:</label>
-            <select id="goal">
-                <option value="1500">iPhone $1500</option>
-                <option value="15000">Авто $15000</option>
-                <option value="100000">Капитал $100000</option>
-            </select>
-        </div>
-        <div class="slider-container">
-            <label>Стартовый капитал ($):</label>
-            <div class="slider">
-                <input type="range" id="capital" min="0" max="100000" value="5000">
-            </div>
-        </div>
-        <div class="slider-container">
-            <label>Пополнение в месяц ($):</label>
-            <div class="slider">
-                <input type="range" id="contribution" min="0" max="10000" value="500">
-            </div>
-        </div>
-        <div class="slider-container">
-            <label>Доходность (% годовых):</label>
-            <div class="slider">
-                <input type="range" id="rate" min="0" max="50" value="5">
-            </div>
-        </div>
-        <div class="result">
-            <label>Срок достижения цели:</label>
-            <span id="time">0</span> месяцев (<span id="years">0</span> лет)
-        </div>
-        <div class="result">
-            <label>Ранг пользователя:</label>
-            <span id="rank">0</span>
-        </div>
-        <div class="graph">
-            <svg id="chart"></svg>
-        </div>
-        <div class="simulate">
-            <button id="simulate">Симулировать +1 год</button>
-            <button class="start">Начать в Telegram Wallet</button>
-        </div>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Симулятор Миллионера</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root { --bg: #07090e; --glass: rgba(20,25,38,0.85); --border: rgba(255,255,255,0.12); --text: #f8fafc; --muted: #94a3b8; --green: #00e676; --gold: #ffd54f; --blue: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: radial-gradient(circle at 15% 10%, #0f2922 0%, #07090e 45%, #05060a 100%); color: var(--text); padding: 14px 14px 96px; max-width: 500px; margin: 0 auto; min-height: 100vh; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .profile { display: flex; align-items: center; gap: 9px; background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--border); padding: 6px 14px 6px 6px; border-radius: 99px; }
+    .avatar { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--green), var(--blue)); color: #04100a; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+    .uname { font-size: 13px; font-weight: 700; max-width: 145px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rank-chip { background: rgba(255,213,79,0.14); border: 1px solid rgba(255,213,79,0.35); color: var(--gold); padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .hero { background: linear-gradient(145deg, rgba(24,34,48,0.9), rgba(13,17,26,0.95)); border: 1px solid rgba(0,230,118,0.25); border-radius: 24px; padding: 18px; margin-bottom: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.5); }
+    .hero-top { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .hero-cash { font-size: 36px; font-weight: 900; margin: 4px 0 10px; background: linear-gradient(90deg, #fff, var(--green)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill { background: rgba(0,230,118,0.14); color: var(--green); font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 10px; }
+    .pill.gold { background: rgba(255,213,79,0.14); color: var(--gold); }
+    .card { background: var(--glass); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 22px; padding: 16px; margin-bottom: 14px; }
+    .stake-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .stake-img { width: 58px; height: 58px; border-radius: 14px; object-fit: cover; border: 1px solid rgba(255,255,255,0.15); background: #0b0e14; }
+    .stake-title { font-size: 16px; font-weight: 800; }
+    .stake-apy { display: inline-block; background: rgba(0,230,118,0.18); color: var(--green); font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 8px; margin-top: 3px; }
+    .stake-desc { font-size: 12px; color: var(--muted); line-height: 1.4; margin-bottom: 12px; }
+    .btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .s-btn { background: linear-gradient(135deg, #00e676, #00b248); color: #041209; border: none; padding: 11px 6px; border-radius: 13px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .s-btn:disabled { background: #1e2536; color: #64748b; }
+    .claim-btn { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: var(--text); padding: 11px; border-radius: 13px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .goal-box { display: flex; align-items: center; gap: 12px; }
+    .goal-img { width: 64px; height: 64px; border-radius: 16px; object-fit: cover; border: 1px solid rgba(255,255,255,0.15); background: #0b0e14; }
+    .<div class="card">
+  <div class="stake-head">
+    <img src="usdt.png .JPG" class="stake-img" alt="USDT" />
+    <div><div class="stake-title">Стейкинг USDT</div><div class="stake-apy">APY 20% ГОДОВЫХ</div></div>
+  </div>
+  <div class="stake-desc">Вложи USDT под 20% годовых — сложный процент начисляется каждую секунду, даже когда ты вышел из игры!</div>
+  <div class="btn-row">
+    <button class="s-btn" id="st100" onclick="stakeUSDT(100)">+$100</button>
+    <button class="s-btn" id="st500" onclick="stakeUSDT(500)">+$500</button>
+    <button class="s-btn" id="stAll" onclick="stakeAll()">Всё в пул</button>
+  </div>
+  <button class="claim-btn" id="claimBtn" onclick="withdrawStaking()">Забрать из пула ($0.00)</button>
+</div>
+
+<div class="card">
+  <div class="goal-box">
+    <img src="iphone.png .PNG" class="goal-img" alt="iPhone 18 Pro Max" />
+    <div>
+      <div class="goal-tag" id="iphoneStatus">ЦЕЛЬ №1 • $1,500</div>
+      <div class="goal-name">iPhone 18 Pro Max</div>
+      <div class="goal-sub">Накопи $1,500 со стейкинга и активов, чтобы купить флагман во вкладке «Активы».</div>
     </div>
-    <script>
-        const goalSelect = document.getElementById('goal');
-        const capitalSlider = document.getElementById('capital');
-        const contributionSlider = document.getElementById('contribution');
-        const rateSlider = document.getElementById('rate');
-        const timeDisplay = document.getElementById('time');
-        const yearsDisplay = document.getElementById('years');
-        const rankDisplay = document.getElementById('rank');
-        const chart = document.getElementById('chart');
-        let currentCapital = 5000;
-        let currentContribution = 500;
-        let currentRate = 5;
-        let target = 1500;
-        let years = 0;
-        let months = 0;
-        let rank = 0;
-        let chartData = [];
-        let chartWidth = 0;
-        let chartHeight = 0;
-        let chartInterval = null;
-        function updateUI() {
-            capitalSlider.value = currentCapital;
-            contributionSlider.value = currentContribution;
-            rateSlider.value = currentRate;
-            timeDisplay.textContent = months;
-            yearsDisplay.textContent = years;
-            rankDisplay.textContent = rank;
-            drawChart();
-        }
-        function drawChart() {
-            chart.innerHTML = '';
-            chartWidth = chart.clientWidth;
-            chartHeight = chart.clientHeight;
-            const svgNS = 'http://www.w3.org/2000/svg';
-            const svg = document.createElementNS(svgNS, 'svg');
-            svg.setAttribute('width', chartWidth);
-            svg.setAttribute('height', chartHeight);
-            const path = document.createElementNS(svgNS, 'path');
-            path.setAttribute('fill', 'none');
-            path.setAttribute('stroke', '#0f0');
-            path.setAttribute('stroke-width', '2');
-            const points = chartData.map((value, index) => {
-                const x = (index / (chartData.length - 1)) * chartWidth;
-                cons
+  </div>
+</div>
