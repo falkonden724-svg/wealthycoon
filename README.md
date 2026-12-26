@@ -1,0 +1,1 @@
+# wealthycoon-index.html
