@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Симулятор Миллионера</title>
   <script src="https://telegram.org"></script>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <div class="header">
-    <div class="profile"><div class="avatar" id="uAvatar">И</div><div class="uname" id="uName">Инвестор</div></div>
+    <div class="profile" onclick="changeNick()"><div class="avatar" id="uAvatar">И</div><div class="uname" id="uName">Инвестор ✏️</div></div>
     <div class="rank-chip" id="rankLabel">🌱 Новичок</div>
   </div>
 
@@ -18,7 +18,7 @@
       <div class="hero-top">Свободный баланс</div>
       <div class="hero-cash" id="cashVal">$1,000.00</div>
       <div class="pills">
-        <div class="pill" id="incomeRateVal">⚡ +$0.00 / сек</div>
+        <div class="pill" id="incomeRateVal">⚡ +$0.0000 / сек</div>
         <div class="pill gold" id="stakedVal">🔒 В стейкинге: $0.00</div>
       </div>
     </div>
@@ -26,9 +26,9 @@
     <div class="card">
       <div class="stake-head">
         <img src="usdt.png .JPG" class="stake-img" alt="USDT" />
-        <div><div class="stake-title">Стейкинг USDT</div><div class="stake-apy">APY 20% ГОДОВЫХ</div></div>
+        <div><div class="stake-title">Стейкинг USDT</div><div class="stake-apy">APY 10% ГОДОВЫХ</div></div>
       </div>
-      <div class="stake-desc">Вложи USDT под 20% годовых — сложный процент начисляется каждую секунду, даже когда ты вышел из игры!</div>
+      <div class="stake-desc">Вложи USDT под 10% годовых — сложный процент начисляется каждую секунду, даже когда ты вышел из игры!</div>
       <div class="btn-row">
         <button class="s-btn" id="st100" onclick="stakeUSDT(100)">+$100</button>
         <button class="s-btn" id="st500" onclick="stakeUSDT(500)">+$500</button>
@@ -61,7 +61,7 @@
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <span style="font-size:16px;font-weight:800;">🏆 Мировой топ игроков</span>
-        <span style="font-size:12px;color:var(--gold);font-weight:700;" id="myPlace">Место #10</span>
+        <span style="font-size:12px;color:var(--gold);font-weight:700;" id="myPlace">Загрузка...</span>
       </div>
       <div id="lbContainer"></div>
     </div>
@@ -74,9 +74,9 @@
       <a href="https://t.me" target="_blank" class="btn-wallet">🚀 Открыть Telegram Wallet</a>
     </div>
     <div class="card">
-      <div style="font-size:16px;font-weight:800;margin-bottom:6px;">🎁 Бонус за друзей (+$100,000)</div>
-      <div style="font-size:13px;color:var(--muted);line-height:1.45;">Перешли игру другу — за каждого приглашённого игрока ты получаешь +$100,000 на баланс!</div>
-      <button class="btn-share" onclick="shareGame()">📲 Пригласить друга (+$100,000)</button>
+      <div style="font-size:16px;font-weight:800;margin-bottom:6px;">🎁 Бонус за друзей (+$50,000)</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.45;">Перешли игру другу — когда он откроет её по твоей ссылке, ты получишь <b style="color:var(--green)">+$50,000</b>, а друг — <b style="color:var(--gold)">+$5,000</b> на старт!</div>
+      <button class="btn-share" onclick="shareGame()">📲 Пригласить друга (+$50,000)</button>
       <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;" id="refInfo">Приглашено друзей: 0</div>
     </div>
   </div>
@@ -88,6 +88,8 @@
     <button class="nbtn" onclick="goTab('wallet', this)"><span>🎁</span><span>Wallet</span></button>
   </div>
 
-  <script src="game.js?v=2"></script>
+  <script src="https://gstatic.com"></script>
+  <script src="https://gstatic.com"></script>
+  <script src="game.js?v=4"></script>
 </body>
 </html>
