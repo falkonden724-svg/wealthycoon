@@ -56,8 +56,8 @@ function syncTelegramUser() {
   }
 }
 
-applyUserUI();
 syncTelegramUser();
+applyUserUI();
 setTimeout(syncTelegramUser, 400);
 
 function changeNick() {
@@ -101,7 +101,7 @@ async function checkReferral() {
     }
   }
 }
-setTimeout(checkReferral, 600);
+setTimeout(checkReferral, 800);
 
 const catalog = [
   { id: "iphone", name: "iPhone 18 Pro Max", basePrice: 1500, yieldSec: 0.003, img: "image/iphone.png", tag: "Статус • +$0.003/сек" },
@@ -113,15 +113,15 @@ const catalog = [
 ];
 
 const fallbackBots = [
-  { id: "b1", name: "Alexander V.", tag: "Крипто-магнат", total: 2450000 },
-  { id: "b2", name: "Dmitry_TON", tag: "Владелец вилл", total: 1180000 },
-  { id: "b3", name: "Artem K.", tag: "Инвестор 10% APY", total: 640000 },
-  { id: "b4", name: "Maxim", tag: "Коллекционер NFT", total: 310000 },
-  { id: "b5", name: "Elena R.", tag: "Рантье", total: 145000 },
-  { id: "b6", name: "Vladislav", tag: "Стратег", total: 68000 },
-  { id: "b7", name: "Nikita", tag: "Инвестор", total: 24000 },
-  { id: "b8", name: "Sergey", tag: "Новичок", total: 6500 },
-  { id: "b9", name: "Kirill", tag: "Старт", total: 2200 }
+  { id: "b1", name: "Alexander V.", tag: "Крипто-магнат", total: 2450000, refs: 12 },
+  { id: "b2", name: "Dmitry_TON", tag: "Владелец вилл", total: 1180000, refs: 8 },
+  { id: "b3", name: "Artem K.", tag: "Инвестор 10% APY", total: 640000, refs: 5 },
+  { id: "b4", name: "Maxim", tag: "Коллекционер NFT", total: 310000, refs: 3 },
+  { id: "b5", name: "Elena R.", tag: "Рантье", total: 145000, refs: 2 },
+  { id: "b6", name: "Vladislav", tag: "Стратег", total: 68000, refs: 1 },
+  { id: "b7", name: "Nikita", tag: "Инвестор", total: 24000, refs: 0 },
+  { id: "b8", name: "Sergey", tag: "Новичок", total: 6500, refs: 0 },
+  { id: "b9", name: "Kirill", tag: "Старт", total: 2200, refs: 0 }
 ];
 
 function fmt(n) { return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
@@ -185,9 +185,32 @@ function goTab(id, btn) {
   if (id === "top") renderTop();
 }
 
-function stakeUSDT(amount) { if (save.cash < amount) return; save.cash -= amount; save.staked += amount; persist(); updateScreen(); syncCloud(true); }
-function stakeAll() { if (save.cash < 1) return; save.staked += save.cash; save.cash = 0; persist(); updateScreen(); syncCloud(true); }
-function withdrawStaking() { if (save.staked <= 0) return; save.cash += save.staked; save.staked = 0; persist(); updateScreen(); syncCloud(true); }
+function stakeUSDT(amount) {
+  if (save.cash < amount) return;
+  save.cash -= amount;
+  save.staked += amount;
+  persist();
+  updateScreen();
+  syncCloud(true);
+}
+
+function stakeAll() {
+  if (save.cash < 1) return;
+  save.staked += save.cash;
+  save.cash = 0;
+  persist();
+  updateScreen();
+  syncCloud(true);
+}
+
+function withdrawStaking() {
+  if (save.staked <= 0) return;
+  save.cash += save.staked;
+  save.staked = 0;
+  persist();
+  updateScreen();
+  syncCloud(true);
+}
 
 function buyItem(id) {
   const item = catalog.find(x => x.id === id);
@@ -225,16 +248,31 @@ async function renderTop() {
       snap.forEach(doc => {
         const d = doc.data();
         if (doc.id !== userId && d.name && d.total) {
-          realPlayers.push({ id: doc.id, name: d.name, tag: "Игрок Telegram", total: Number(d.total), isMe: false });
+          realPlayers.push({
+            id: doc.id,
+            name: d.name,
+            tag: "Игрок Telegram",
+            total: Number(d.total),
+            refs: Number(d.refs || 0),
+            isMe: false
+          });
         }
       });
     } catch (e) {}
   }
 
+  const useBots = realPlayers.length < 5;
   const combined = [
     ...realPlayers,
-    ...fallbackBots.map(b => ({ ...b, isMe: false })),
-    { id: userId, name: userName + " (Ты)", tag: "Твой капитал", total: getTotalNetWorth(), isMe: true }
+    ...(useBots ? fallbackBots.map(b => ({ ...b, isMe: false })) : []),
+    {
+      id: userId,
+      name: userName + " (Ты)",
+      tag: "Твой капитал",
+      total: getTotalNetWorth(),
+      refs: save.refs || 0,
+      isMe: true
+    }
   ].sort((a, b) => b.total - a.total);
 
   const pos = combined.findIndex(x => x.isMe) + 1;
@@ -242,7 +280,8 @@ async function renderTop() {
 
   box.innerHTML = combined.slice(0, 30).map((p, idx) => {
     const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
-    return `<div class="lb-item ${p.isMe ? "me" : ""}"><div class="lb-l"><div class="lb-num">${medal}</div><div><div class="lb-n">${p.name}</div><div class="lb-t">${p.tag}</div></div></div><div class="lb-c">${fmtInt(p.total)}</div></div>`;
+    const refText = p.refs > 0 ? ` · 🤝 ${p.refs}` : "";
+    return `<div class="lb-item ${p.isMe ? "me" : ""}"><div class="lb-l"><div class="lb-num">${medal}</div><div><div class="lb-n">${p.name}</div><div class="lb-t">${p.tag}${refText}</div></div></div><div class="lb-c">${fmtInt(p.total)}</div></div>`;
   }).join("");
 }
 
@@ -267,7 +306,11 @@ function updateScreen() {
     document.getElementById("iphoneStatus").textContent = `КУПЛЕНО: ${save.owned["iphone"]} ШТ. ✅`;
   }
   const nw = getTotalNetWorth();
-  document.getElementById("rankLabel").textContent = nw < 3000 ? "🌱 Новичок" : nw < 20000 ? "⚡ Инвестор" : nw < 100000 ? "🧠 Стратег" : nw < 1000000 ? "💎 Магнат" : "👑 Миллионер";
+  document.getElementById("rankLabel").textContent =
+    nw < 3000 ? "🌱 Новичок" :
+    nw < 20000 ? "⚡ Инвестор" :
+    nw < 100000 ? "🧠 Стратег" :
+    nw < 1000000 ? "💎 Магнат" : "👑 Миллионер";
   document.getElementById("refInfo").textContent = `Приглашено друзей: ${save.refs || 0}`;
 }
 
