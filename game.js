@@ -1,6 +1,6 @@
 const firebaseConfig = {
   apiKey: "AIzaSyAVRERDV1NLf1nh1QzL1W6No8Pz134vWD8",
-  authDomain: "https://firebaseapp.com",
+  authDomain: "millionaire-sim.firebaseapp.com",
   projectId: "millionaire-sim",
   storageBucket: "millionaire-sim.firebasestorage.app",
   messagingSenderId: "139082872484",
@@ -103,8 +103,8 @@ async function checkReferral() {
 setTimeout(checkReferral, 600);
 
 const catalog = [
-  { id: "iphone", name: "iPhone 18 Pro Max", basePrice: 1500, yieldSec: 0.003, img: "iphone.png .PNG", tag: "Статус • +$0.003/сек" },
-  { id: "usdt_node", name: "VIP Пул USDT", basePrice: 3500, yieldSec: 0.008, img: "usdt.png .JPG", tag: "Стейкинг • +$0.008/сек" },
+  { id: "iphone", name: "iPhone 18 Pro Max", basePrice: 1500, yieldSec: 0.003, img: "images/iphone.png", tag: "Статус • +$0.003/сек" },
+  { id: "usdt_node", name: "VIP Пул USDT", basePrice: 3500, yieldSec: 0.008, img: "images/usdt.png", tag: "Стейкинг • +$0.008/сек" },
   { id: "nft_punk", name: "Редкая NFT #042", basePrice: 10000, yieldSec: 0.025, emoji: "👾", tag: "NFT • +$0.025/сек" },
   { id: "flat", name: "Студия под сдачу", basePrice: 35000, yieldSec: 0.10, emoji: "🏢", tag: "Недвижимость • +$0.10/сек" },
   { id: "car", name: "Спорткар GT", basePrice: 90000, yieldSec: 0.30, emoji: "🏎️", tag: "Люкс • +$0.30/сек" },
@@ -255,27 +255,31 @@ function shareGame() {
 
 function updateScreen() {
   document.getElementById("cashVal").textContent = fmt(save.cash);
-document.getElementById("stakedVal").textContent = 🔒 В стейкинге: ${fmt(save.staked)};
-const totalSec = getStakingIncomeSec() + getAssetsIncomeSec();
-document.getElementById("incomeRateVal").textContent = ⚡ +$${totalSec.toFixed(4)} / сек;
-document.getElementById("st100").disabled = save.cash < 100;
-document.getElementById("st500").disabled = save.cash < 500;
-document.getElementById("stAll").disabled = save.cash < 1;
-document.getElementById("claimBtn").textContent = Забрать из пула (${fmt(save.staked)});
-if ((save.owned["iphone"] || 0) > 0) document.getElementById("iphoneStatus").textContent = КУПЛЕНО: ${save.owned["iphone"]} ШТ. ✅;
-const nw = getTotalNetWorth();
-document.getElementById("rankLabel").textContent = nw < 3000 ? "🌱 Новичок" : nw < 20000 ? "⚡ Инвестор" : nw < 100000 ? "🧠 Стратег" : nw < 1000000 ? "💎 Магнат" : "👑 Миллионер";
-document.getElementById("refInfo").textContent = Приглашено друзей: ${save.refs || 0};
+  document.getElementById("stakedVal").textContent = `🔒 В стейкинге: ${fmt(save.staked)}`;
+  const totalSec = getStakingIncomeSec() + getAssetsIncomeSec();
+  document.getElementById("incomeRateVal").textContent = `⚡ +$${totalSec.toFixed(4)} / сек`;
+  document.getElementById("st100").disabled = save.cash < 100;
+  document.getElementById("st500").disabled = save.cash < 500;
+  document.getElementById("stAll").disabled = save.cash < 1;
+  document.getElementById("claimBtn").textContent = `Забрать из пула (${fmt(save.staked)})`;
+  if ((save.owned["iphone"] || 0) > 0) {
+    document.getElementById("iphoneStatus").textContent = `КУПЛЕНО: ${save.owned["iphone"]} ШТ. ✅`;
+  }
+  const nw = getTotalNetWorth();
+  document.getElementById("rankLabel").textContent = nw < 3000 ? "🌱 Новичок" : nw < 20000 ? "⚡ Инвестор" : nw < 100000 ? "🧠 Стратег" : nw < 1000000 ? "💎 Магнат" : "👑 Миллионер";
+  document.getElementById("refInfo").textContent = `Приглашено друзей: ${save.refs || 0}`;
 }
+
 setInterval(() => {
-const sInc = getStakingIncomeSec(), aInc = getAssetsIncomeSec();
-if (sInc > 0 || aInc > 0) {
-save.staked += sInc;
-save.cash += aInc;
-persist();
-updateScreen();
-syncCloud(false);
-}
+  const sInc = getStakingIncomeSec(), aInc = getAssetsIncomeSec();
+  if (sInc > 0 || aInc > 0) {
+    save.staked += sInc;
+    save.cash += aInc;
+    persist();
+    updateScreen();
+    syncCloud(false);
+  }
 }, 1000);
+
 updateScreen();
 setTimeout(() => syncCloud(true), 1200);
