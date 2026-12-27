@@ -8,24 +8,29 @@ if (tg) {
 }
 
 let userName = "Инвестор";
-let userId = "guest_" + Math.floor(Math.random() * 100000);
+let userId = localStorage.getItem("my_tg_id") || ("u_" + Math.floor(100000 + Math.random() * 900000));
 let startParam = "";
 
-if (tg && tg.initDataUnsafe) {
-  if (tg.initDataUnsafe.user) {
-    const u = tg.initDataUnsafe.user;
+function syncTelegramUser() {
+  const app = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  if (!app || !app.initDataUnsafe) return;
+  if (app.initDataUnsafe.user) {
+    const u = app.initDataUnsafe.user;
     userId = String(u.id);
-    const fn = [u.first_name, u.last_name].filter(Boolean).join(" ").trim();
-    if (fn) userName = fn;
+    localStorage.setItem("my_tg_id", userId);
+    const fullName = [u.first_name, u.last_name].filter(Boolean).join(" ").trim();
+    if (fullName) userName = fullName;
     else if (u.username) userName = "@" + u.username;
+    document.getElementById("uName").textContent = userName;
+    document.getElementById("uAvatar").textContent = userName.charAt(0).toUpperCase();
   }
-  if (tg.initDataUnsafe.start_param) {
-    startParam = String(tg.initDataUnsafe.start_param);
+  if (app.initDataUnsafe.start_param) {
+    startParam = String(app.initDataUnsafe.start_param);
   }
 }
 
-document.getElementById("uName").textContent = userName;
-document.getElementById("uAvatar").textContent = userName.charAt(0).toUpperCase();
+syncTelegramUser();
+setTimeout(syncTelegramUser, 400);
 
 const defaultSave = {
   cash: 1000,
@@ -149,11 +154,14 @@ function renderTop() {
 }
 
 function shareGame() {
-  const botUrl = "https://t.me_" + userId;
-  const txt = encodeURIComponent("Заходи в Симулятор Миллионера по моей ссылке и получи +$5,000 на старт!");
-  const link = "https://t.me" + encodeURIComponent(botUrl) + "&text=" + txt;
-  if (tg && tg.openTelegramLink) tg.openTelegramLink(link);
-  else window.open(link, "_blank");
+  const botUrl = "https://" + "t.me/SimulyatorMillionera_bot?startapp=ref_" + userId;
+  const shareText = "Заходи в Симулятор Миллионера по моей ссылке и получи +$5,000 на старт!";
+  const tgShare = "https://" + "t.me/share/url?url=" + encodeURIComponent(botUrl) + "&text=" + encodeURIComponent(shareText);
+  if (tg && tg.openTelegramLink) {
+    tg.openTelegramLink(tgShare);
+  } else {
+    window.open(tgShare, "_blank");
+  }
 }
 
 function updateScreen() {
