@@ -1,3 +1,15 @@
+const firebaseConfig = {
+  apiKey: "AIzaSyAVRERDV1NLf1nh1QzL1W6No8Pz134vWD8",
+  authDomain: "https://firebaseapp.com",
+  projectId: "millionaire-sim",
+  storageBucket: "millionaire-sim.firebasestorage.app",
+  messagingSenderId: "139082872484",
+  appId: "1:139082872484:web:4d66fab40d161ce0521831"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if (tg) {
   tg.ready();
@@ -7,9 +19,14 @@ if (tg) {
   }
 }
 
-let userName = "Инвестор";
 let userId = localStorage.getItem("my_tg_id") || ("u_" + Math.floor(100000 + Math.random() * 900000));
+let userName = localStorage.getItem("my_tg_name") || "Инвестор";
 let startParam = "";
+
+function applyUserUI() {
+  document.getElementById("uName").textContent = userName + " ✏️";
+  document.getElementById("uAvatar").textContent = userName.replace("@", "").charAt(0).toUpperCase();
+}
 
 function syncTelegramUser() {
   const app = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -19,18 +36,35 @@ function syncTelegramUser() {
     userId = String(u.id);
     localStorage.setItem("my_tg_id", userId);
     const fullName = [u.first_name, u.last_name].filter(Boolean).join(" ").trim();
-    if (fullName) userName = fullName;
-    else if (u.username) userName = "@" + u.username;
-    document.getElementById("uName").textContent = userName;
-    document.getElementById("uAvatar").textContent = userName.charAt(0).toUpperCase();
+    if (fullName) {
+      userName = fullName;
+      localStorage.setItem("my_tg_name", userName);
+    } else if (u.username) {
+      userName = "@" + u.username;
+      localStorage.setItem("my_tg_name", userName);
+    }
+    applyUserUI();
   }
   if (app.initDataUnsafe.start_param) {
     startParam = String(app.initDataUnsafe.start_param);
   }
 }
 
+applyUserUI();
 syncTelegramUser();
 setTimeout(syncTelegramUser, 400);
+
+function changeNick() {
+  const val = prompt("Введи своё имя для мирового рейтинга (до 16 символов):", userName);
+  if (!val) return;
+  const clean = val.trim().slice(0, 16);
+  if (clean.length >= 2) {
+    userName = clean;
+    localStorage.setItem("my_tg_name", userName);
+    applyUserUI();
+    syncCloud(true);
+  }
+}
 
 const defaultSave = {
   cash: 1000,
@@ -43,14 +77,23 @@ const defaultSave = {
 
 let save = JSON.parse(localStorage.getItem("millionaire_v6")) || defaultSave;
 
-if (startParam.startsWith("ref_") && !save.invitedBy) {
-  const refId = startParam.replace("ref_", "");
-  if (refId && refId !== userId) {
-    save.invitedBy = refId;
-    save.cash += 5000;
-    localStorage.setItem("millionaire_v6", JSON.stringify(save));
+async function checkReferral() {
+  if (startParam.startsWith("ref_") && !save.invitedBy) {
+    const refId = startParam.replace("ref_", "");
+    if (refId && refId !== userId) {
+      save.invitedBy = refId;
+      save.cash += 5000;
+      persist();
+      updateScreen();
+      try {
+        await db.collection("players").doc(refId).set({
+          pendingRefs: firebase.firestore.FieldValue.increment(1)
+        }, { merge: true });
+      } catch (e) {}
+    }
   }
 }
+setTimeout(checkReferral, 600);
 
 const catalog = [
   { id: "iphone", name: "iPhone 18 Pro Max", basePrice: 1500, yieldSec: 0.003, img: "iphone.png .PNG", tag: "Статус • +$0.003/сек" },
@@ -61,39 +104,27 @@ const catalog = [
   { id: "villa", name: "Вилла у океана", basePrice: 350000, yieldSec: 1.40, emoji: "🏝️", tag: "Недвижимость • +$1.40/сек" }
 ];
 
-const worldTop = [
-  { name: "Alexander V.", tag: "Крипто-магнат", total: 2450000 },
-  { name: "Dmitry_TON", tag: "Владелец вилл", total: 1180000 },
-  { name: "Artem K.", tag: "Инвестор 10% APY", total: 640000 },
-  { name: "Maxim", tag: "Коллекционер NFT", total: 310000 },
-  { name: "Elena R.", tag: "Рантье", total: 145000 },
-  { name: "Vladislav", tag: "Стратег", total: 68000 },
-  { name: "Nikita", tag: "Инвестор", total: 24000 },
-  { name: "Sergey", tag: "Новичок", total: 6500 },
-  { name: "Kirill", tag: "Старт", total: 2200 }
+const fallbackBots = [
+  { id: "b1", name: "Alexander V.", tag: "Крипто-магнат", total: 2450000 },
+  { id: "b2", name: "Dmitry_TON", tag: "Владелец вилл", total: 1180000 },
+  { id: "b3", name: "Artem K.", tag: "Инвестор 10% APY", total: 640000 },
+  { id: "b4", name: "Maxim", tag: "Коллекционер NFT", total: 310000 },
+  { id: "b5", name: "Elena R.", tag: "Рантье", total: 145000 },
+  { id: "b6", name: "Vladislav", tag: "Стратег", total: 68000 },
+  { id: "b7", name: "Nikita", tag: "Инвестор", total: 24000 },
+  { id: "b8", name: "Sergey", tag: "Новичок", total: 6500 },
+  { id: "b9", name: "Kirill", tag: "Старт", total: 2200 }
 ];
 
 function fmt(n) { return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function fmtInt(n) { return "$" + Math.round(n).toLocaleString("en-US"); }
-
-function getItemPrice(item) {
-  const count = save.owned[item.id] || 0;
-  return Math.round(item.basePrice * Math.pow(1.25, count));
-}
-
-function getAssetsIncomeSec() {
-  return catalog.reduce((s, it) => s + it.yieldSec * (save.owned[it.id] || 0), 0);
-}
-
-function getStakingIncomeSec() {
-  return save.staked * 0.000001;
-}
+function getItemPrice(item) { return Math.round(item.basePrice * Math.pow(1.25, save.owned[item.id] || 0)); }
+function getAssetsIncomeSec() { return catalog.reduce((s, it) => s + it.yieldSec * (save.owned[it.id] || 0), 0); }
+function getStakingIncomeSec() { return save.staked * 0.000001; }
 
 function getTotalNetWorth() {
   let assetsVal = 0;
-  for (const it of catalog) {
-    assetsVal += it.basePrice * (save.owned[it.id] || 0);
-  }
+  for (const it of catalog) assetsVal += it.basePrice * (save.owned[it.id] || 0);
   return save.cash + save.staked + assetsVal;
 }
 
@@ -108,6 +139,34 @@ if (elapsedSec > 5) {
   save.cash += getAssetsIncomeSec() * elapsedSec;
 }
 
+let lastCloudSync = 0;
+async function syncCloud(force = false) {
+  const now = Date.now();
+  if (!force && now - lastCloudSync < 12000) return;
+  lastCloudSync = now;
+  try {
+    const docRef = db.collection("players").doc(userId);
+    const snap = await docRef.get();
+    if (snap.exists) {
+      const data = snap.data();
+      const pending = Number(data.pendingRefs || 0);
+      if (pending > 0) {
+        save.cash += pending * 100000;
+        save.refs = (save.refs || 0) + pending;
+        persist();
+        updateScreen();
+        await docRef.update({ pendingRefs: 0 });
+      }
+    }
+    await docRef.set({
+      name: userName,
+      total: Math.round(getTotalNetWorth()),
+      refs: save.refs || 0,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+  } catch (e) {}
+}
+
 function goTab(id, btn) {
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
   document.querySelectorAll(".nbtn").forEach(b => b.classList.remove("active"));
@@ -117,9 +176,9 @@ function goTab(id, btn) {
   if (id === "top") renderTop();
 }
 
-function stakeUSDT(amount) { if (save.cash < amount) return; save.cash -= amount; save.staked += amount; persist(); updateScreen(); }
-function stakeAll() { if (save.cash < 1) return; save.staked += save.cash; save.cash = 0; persist(); updateScreen(); }
-function withdrawStaking() { if (save.staked <= 0) return; save.cash += save.staked; save.staked = 0; persist(); updateScreen(); }
+function stakeUSDT(amount) { if (save.cash < amount) return; save.cash -= amount; save.staked += amount; persist(); updateScreen(); syncCloud(true); }
+function stakeAll() { if (save.cash < 1) return; save.staked += save.cash; save.cash = 0; persist(); updateScreen(); syncCloud(true); }
+function withdrawStaking() { if (save.staked <= 0) return; save.cash += save.staked; save.staked = 0; persist(); updateScreen(); syncCloud(true); }
 
 function buyItem(id) {
   const item = catalog.find(x => x.id === id);
@@ -132,6 +191,7 @@ function buyItem(id) {
   persist();
   renderMarket();
   updateScreen();
+  syncCloud(true);
 }
 
 function renderMarket() {
@@ -144,49 +204,68 @@ function renderMarket() {
   }).join("");
 }
 
-function renderTop() {
-  const list = [...worldTop.map(x => ({ ...x, isMe: false })), { name: userName + " (Ты)", tag: "Твой капитал", total: getTotalNetWorth(), isMe: true }].sort((a, b) => b.total - a.total);
-  document.getElementById("myPlace").textContent = `Место #${list.findIndex(x => x.isMe) + 1}`;
-  document.getElementById("lbContainer").innerHTML = list.map((p, idx) => {
+async function renderTop() {
+  const box = document.getElementById("lbContainer");
+  box.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;">Загрузка мирового рейтинга...</div>`;
+  await syncCloud(true);
+
+  let realPlayers = [];
+  try {
+    const snap = await db.collection("players").orderBy("total", "desc").limit(50).get();
+    snap.forEach(doc => {
+      const d = doc.data();
+      if (doc.id !== userId && d.name && d.total) {
+        realPlayers.push({ id: doc.id, name: d.name, tag: "Игрок Telegram", total: Number(d.total), isMe: false });
+      }
+    });
+  } catch (e) {}
+
+  const combined = [
+    ...realPlayers,
+    ...fallbackBots.map(b => ({ ...b, isMe: false })),
+    { id: userId, name: userName + " (Ты)", tag: "Твой капитал", total: getTotalNetWorth(), isMe: true }
+  ].sort((a, b) => b.total - a.total);
+
+  const pos = combined.findIndex(x => x.isMe) + 1;
+  document.getElementById("myPlace").textContent = `Место #${pos}`;
+
+  box.innerHTML = combined.slice(0, 30).map((p, idx) => {
     const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
     return `<div class="lb-item ${p.isMe ? "me" : ""}"><div class="lb-l"><div class="lb-num">${medal}</div><div><div class="lb-n">${p.name}</div><div class="lb-t">${p.tag}</div></div></div><div class="lb-c">${fmtInt(p.total)}</div></div>`;
   }).join("");
 }
 
 function shareGame() {
-  const botUrl = "https://" + "t.me/SimulyatorMillionera_bot?startapp=ref_" + userId;
+  const botUrl = "https://t.me_" + userId;
   const shareText = "Заходи в Симулятор Миллионера по моей ссылке и получи +$5,000 на старт!";
-  const tgShare = "https://" + "t.me/share/url?url=" + encodeURIComponent(botUrl) + "&text=" + encodeURIComponent(shareText);
-  if (tg && tg.openTelegramLink) {
-    tg.openTelegramLink(tgShare);
-  } else {
-    window.open(tgShare, "_blank");
-  }
+  const tgShare = "https://t.me" + encodeURIComponent(botUrl) + "&text=" + encodeURIComponent(shareText);
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(tgShare);
+  else window.open(tgShare, "_blank");
 }
 
 function updateScreen() {
   document.getElementById("cashVal").textContent = fmt(save.cash);
   document.getElementById("stakedVal").textContent = `🔒 В стейкинге: ${fmt(save.staked)}`;
   const totalSec = getStakingIncomeSec() + getAssetsIncomeSec();
-  document.getElementById("incomeRateVal").textContent = `⚡ +$${totalSec.toFixed(4)} / сек`;
-  document.getElementById("st100").disabled = save.cash < 100;
-  document.getElementById("st500").disabled = save.cash < 500;
-  document.getElementById("stAll").disabled = save.cash < 1;
-  document.getElementById("claimBtn").textContent = `Забрать из пула (${fmt(save.staked)})`;
-  if ((save.owned["iphone"] || 0) > 0) document.getElementById("iphoneStatus").textContent = `КУПЛЕНО: ${save.owned["iphone"]} ШТ. ✅`;
-  const nw = getTotalNetWorth();
-  document.getElementById("rankLabel").textContent = nw < 3000 ? "🌱 Новичок" : nw < 20000 ? "⚡ Инвестор" : nw < 100000 ? "🧠 Стратег" : nw < 1000000 ? "💎 Магнат" : "👑 Миллионер";
-  document.getElementById("refInfo").textContent = `Твоя ссылка привязана к ID ${userId} • Друзей: ${save.refs}`;
+document.getElementById("incomeRateVal").textContent = ⚡ +$${totalSec.toFixed(4)} / сек;
+document.getElementById("st100").disabled = save.cash < 100;
+document.getElementById("st500").disabled = save.cash < 500;
+document.getElementById("stAll").disabled = save.cash < 1;
+document.getElementById("claimBtn").textContent = Забрать из пула (${fmt(save.staked)});
+if ((save.owned["iphone"] || 0) > 0) document.getElementById("iphoneStatus").textContent = КУПЛЕНО: ${save.owned["iphone"]} ШТ. ✅;
+const nw = getTotalNetWorth();
+document.getElementById("rankLabel").textContent = nw < 3000 ? "🌱 Новичок" : nw < 20000 ? "⚡ Инвестор" : nw < 100000 ? "🧠 Стратег" : nw < 1000000 ? "💎 Магнат" : "👑 Миллионер";
+document.getElementById("refInfo").textContent = Приглашено друзей: ${save.refs || 0};
 }
-
 setInterval(() => {
-  const sInc = getStakingIncomeSec(), aInc = getAssetsIncomeSec();
-  if (sInc > 0 || aInc > 0) {
-    save.staked += sInc;
-    save.cash += aInc;
-    persist();
-    updateScreen();
-  }
-}, 1000);
-
+const sInc = getStakingIncomeSec(), aInc = getAssetsIncomeSec();
+if (sInc > 0 || aInc > 0) {
+save.staked += sInc;
+save.cash += aInc;
+persist();
 updateScreen();
+syncCloud(false);
+}
+}, 1000);
+updateScreen();
+setTimeout(() => syncCloud(true), 1200);
