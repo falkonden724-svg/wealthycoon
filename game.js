@@ -19,6 +19,7 @@ const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : 
 if (tg) {
   tg.ready();
   tg.expand();
+  if (tg.bindCssVars) tg.bindCssVars();
   if (tg.requestFullscreen) {
     try { tg.requestFullscreen(); } catch (e) {}
   }
@@ -103,8 +104,8 @@ async function checkReferral() {
 setTimeout(checkReferral, 600);
 
 const catalog = [
-  { id: "iphone", name: "iPhone 18 Pro Max", basePrice: 1500, yieldSec: 0.003, img: "images/iphone.png", tag: "Статус • +$0.003/сек" },
-  { id: "usdt_node", name: "VIP Пул USDT", basePrice: 3500, yieldSec: 0.008, img: "images/usdt.png", tag: "Стейкинг • +$0.008/сек" },
+  { id: "iphone", name: "iPhone 18 Pro Max", basePrice: 1500, yieldSec: 0.003, img: "image/iphone.png", tag: "Статус • +$0.003/сек" },
+  { id: "usdt_node", name: "VIP Пул USDT", basePrice: 3500, yieldSec: 0.008, img: "image/usdt.png", tag: "Стейкинг • +$0.008/сек" },
   { id: "nft_punk", name: "Редкая NFT #042", basePrice: 10000, yieldSec: 0.025, emoji: "👾", tag: "NFT • +$0.025/сек" },
   { id: "flat", name: "Студия под сдачу", basePrice: 35000, yieldSec: 0.10, emoji: "🏢", tag: "Недвижимость • +$0.10/сек" },
   { id: "car", name: "Спорткар GT", basePrice: 90000, yieldSec: 0.30, emoji: "🏎️", tag: "Люкс • +$0.30/сек" },
