@@ -18,7 +18,7 @@
 body {
   background: radial-gradient(circle at 15% 10%, #0f2922 0%, #07090e 45%, #05060a 100%);
   color: var(--text);
-  padding: calc(env(safe-area-inset-top, 0px) + 52px) 14px calc(env(safe-area-inset-bottom, 0px) + 96px);
+  padding: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px) + 60px) 14px calc(var(--tg-safe-area-inset-bottom, 0px) + 96px);
   max-width: 500px;
   margin: 0 auto;
   min-height: 100vh;
@@ -132,7 +132,7 @@ body {
   border-top: 1px solid var(--border);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  padding: 8px 6px calc(env(safe-area-inset-bottom, 0px) + 16px);
+  padding: 8px 6px calc(var(--tg-safe-area-inset-bottom, 0px) + 16px);
   max-width: 500px;
   margin: 0 auto;
   z-index: 99;
