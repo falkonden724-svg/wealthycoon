@@ -7,8 +7,13 @@ const firebaseConfig = {
   appId: "1:139082872484:web:4d66fab40d161ce0521831"
 };
 
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
+let db = null;
+try {
+  if (window.firebase) {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+  }
+} catch (e) {}
 
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if (tg) {
@@ -85,11 +90,13 @@ async function checkReferral() {
       save.cash += 5000;
       persist();
       updateScreen();
-      try {
-        await db.collection("players").doc(refId).set({
-          pendingRefs: firebase.firestore.FieldValue.increment(1)
-        }, { merge: true });
-      } catch (e) {}
+      if (db) {
+        try {
+          await db.collection("players").doc(refId).set({
+            pendingRefs: firebase.firestore.FieldValue.increment(1)
+          }, { merge: true });
+        } catch (e) {}
+      }
     }
   }
 }
@@ -141,6 +148,7 @@ if (elapsedSec > 5) {
 
 let lastCloudSync = 0;
 async function syncCloud(force = false) {
+  if (!db) return;
   const now = Date.now();
   if (!force && now - lastCloudSync < 12000) return;
   lastCloudSync = now;
@@ -210,15 +218,17 @@ async function renderTop() {
   await syncCloud(true);
 
   let realPlayers = [];
-  try {
-    const snap = await db.collection("players").orderBy("total", "desc").limit(50).get();
-    snap.forEach(doc => {
-      const d = doc.data();
-      if (doc.id !== userId && d.name && d.total) {
-        realPlayers.push({ id: doc.id, name: d.name, tag: "Игрок Telegram", total: Number(d.total), isMe: false });
-      }
-    });
-  } catch (e) {}
+  if (db) {
+    try {
+      const snap = await db.collection("players").orderBy("total", "desc").limit(50).get();
+      snap.forEach(doc => {
+        const d = doc.data();
+        if (doc.id !== userId && d.name && d.total) {
+          realPlayers.push({ id: doc.id, name: d.name, tag: "Игрок Telegram", total: Number(d.total), isMe: false });
+        }
+      });
+    } catch (e) {}
+  }
 
   const combined = [
     ...realPlayers,
@@ -236,17 +246,17 @@ async function renderTop() {
 }
 
 function shareGame() {
-  const botUrl = "https://t.me_" + userId;
+  const botUrl = "https://" + "t.me/SimulyatorMillionera_bot?startapp=ref_" + userId;
   const shareText = "Заходи в Симулятор Миллионера по моей ссылке и получи +$5,000 на старт!";
-  const tgShare = "https://t.me" + encodeURIComponent(botUrl) + "&text=" + encodeURIComponent(shareText);
+  const tgShare = "https://" + "t.me/share/url?url=" + encodeURIComponent(botUrl) + "&text=" + encodeURIComponent(shareText);
   if (tg && tg.openTelegramLink) tg.openTelegramLink(tgShare);
   else window.open(tgShare, "_blank");
 }
 
 function updateScreen() {
   document.getElementById("cashVal").textContent = fmt(save.cash);
-  document.getElementById("stakedVal").textContent = `🔒 В стейкинге: ${fmt(save.staked)}`;
-  const totalSec = getStakingIncomeSec() + getAssetsIncomeSec();
+document.getElementById("stakedVal").textContent = 🔒 В стейкинге: ${fmt(save.staked)};
+const totalSec = getStakingIncomeSec() + getAssetsIncomeSec();
 document.getElementById("incomeRateVal").textContent = ⚡ +$${totalSec.toFixed(4)} / сек;
 document.getElementById("st100").disabled = save.cash < 100;
 document.getElementById("st500").disabled = save.cash < 500;
