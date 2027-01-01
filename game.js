@@ -334,7 +334,42 @@ function updateDailyUI() {
   document.getElementById("dailyBtn").disabled = !can;
 }
 
+const casePrizes = [1000, 4000, 10000, 50000, 200000];
+const caseWeights = [60, 25, 12, 2.5, 0.5];
+
+function pickCasePrize() {
+  const total = caseWeights.reduce((a, b) => a + b, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < casePrizes.length; i++) {
+    r -= caseWeights[i];
+    if (r <= 0) return casePrizes[i];
+  }
+  return casePrizes[0];
+}
+
+function buildRoulette(winPrize) {
+  const strip = document.getElementById("rouletteStrip");
+  const items = [];
+  for (let i = 0; i < 40; i++) {
+    items.push(casePrizes[Math.floor(Math.random() * casePrizes.length)]);
+  }
+  const winIndex = 34;
+  items[winIndex] = winPrize;
+  strip.innerHTML = items.map(p => `<div class="r-item">${fmtInt(p)}</div>`).join("");
+  strip.style.transition = "none";
+  strip.style.transform = "translateX(0)";
+  setTimeout(() => {
+    const itemWidth = 92;
+    const target = -(winIndex * itemWidth) + 150;
+    strip.style.transition = "transform 4s cubic-bezier(0.15, 0.85, 0.25, 1)";
+    strip.style.transform = `translateX(${target}px)`;
+  }, 50);
+}
+
+let caseAnimating = false;
+
 function openCase() {
+  if (caseAnimating) return;
   const today = new Date().toDateString();
   if (save.casesDate !== today) {
     save.casesDate = today;
@@ -348,22 +383,29 @@ function openCase() {
     document.getElementById("caseResult").textContent = "Недостаточно средств ($5,000).";
     return;
   }
+
+  caseAnimating = true;
+  document.getElementById("caseBtn").disabled = true;
+  document.getElementById("caseResult").textContent = "Крутим...";
   save.cash -= 5000;
   save.casesOpened++;
-  const roll = Math.random();
-  let prize = 0;
-  let text = "";
-  if (roll < 0.60) { prize = 1000; text = "Мини-приз: $1,000"; }
-  else if (roll < 0.85) { prize = 4000; text = "Хороший приз: $4,000"; }
-  else if (roll < 0.97) { prize = 10000; text = "Крупный приз: $10,000"; }
-  else if (roll < 0.995) { prize = 50000; text = "Мега-приз: $50,000"; }
-  else { prize = 200000; text = "ДЖЕКПОТ: $200,000!"; }
-  save.cash += prize;
+  const prize = pickCasePrize();
   persist();
   updateScreen();
   syncCloud(true);
-  document.getElementById("caseResult").textContent = text;
-  document.getElementById("caseBox").querySelector("button").textContent = `Открыть кейс ($5,000) — осталось ${3 - save.casesOpened}`;
+  buildRoulette(prize);
+
+  setTimeout(() => {
+    save.cash += prize;
+    persist();
+    updateScreen();
+    syncCloud(true);
+    document.getElementById("caseResult").textContent = `Ты выиграл ${fmtInt(prize)}!`;
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+    document.getElementById("caseLeft").textContent = `Осталось кейсов сегодня: ${3 - save.casesOpened}`;
+    document.getElementById("caseBtn").disabled = false;
+    caseAnimating = false;
+  }, 4200);
 }
 
 function updateScreen() {
@@ -386,6 +428,12 @@ function updateScreen() {
     nw < 1000000 ? "💎 Магнат" : "👑 Миллионер";
   document.getElementById("refInfo").textContent = `Приглашено друзей: ${save.refs || 0}`;
   updateDailyUI();
+  const today = new Date().toDateString();
+  if (save.casesDate !== today) {
+    document.getElementById("caseLeft").textContent = "Осталось кейсов сегодня: 3";
+  } else {
+    document.getElementById("caseLeft").textContent = `Осталось кейсов сегодня: ${Math.max(0, 3 - save.casesOpened)}`;
+  }
 }
 
 setInterval(() => {
