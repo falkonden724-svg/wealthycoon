@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Симулятор Миллионера</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="style.css?v=13" />
+  <link rel="stylesheet" href="style.css?v=14" />
 </head>
 <body>
   <div class="header">
@@ -36,6 +36,15 @@
       </div>
       <div class="stake-desc">Заходи каждый день. На 7-й день — $10,000. Пропустишь день — стрик сбросится.</div>
       <button class="claim-btn" id="dailyBtn" onclick="claimDaily()">Забрать $1,000</button>
+    </div>
+
+    <div class="card ref-card">
+      <div style="font-size:16px;font-weight:800;margin-bottom:4px;">🤝 Пригласи друга — получи $100,000</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.4;margin-bottom:10px;">
+        Друг заходит по твоей ссылке и получает <b style="color:var(--gold)">+$5,000</b>, а ты — <b style="color:var(--green)">+$100,000</b>.
+      </div>
+      <button class="btn-share" onclick="shareGame()">📲 Пригласить друга (+$100,000)</button>
+      <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;" id="refInfo">Приглашено друзей: 0</div>
     </div>
 
     <div class="card">
@@ -72,8 +81,6 @@
         Хочешь попробовать реальные деньги? Открой Telegram Wallet, покупай USDT, стейкай и инвестируй.
       </div>
       <a href="https://t.me/wallet" target="_blank" class="btn-wallet">🚀 Открыть Telegram Wallet</a>
-      <button class="btn-share" onclick="shareGame()" style="margin-top:10px;">📲 Пригласить друга (+$100,000)</button>
-      <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;" id="refInfo">Приглашено друзей: 0</div>
     </div>
   </div>
 
@@ -88,7 +95,7 @@
   <div class="page" id="p-cases">
     <div class="card">
       <div style="font-size:16px;font-weight:800;margin-bottom:4px;">🎁 Кейсы</div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Крути рулетку и забирай приз. 3 кейса в день.</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Крути рулетку и забирай приз. Лимит 1000 кейсов в день (для теста).</div>
 
       <div class="roulette-wrap">
         <div class="roulette-pointer"></div>
@@ -98,7 +105,7 @@
       <div id="caseResult" class="case-result"></div>
 
       <button class="btn-share" id="caseBtn" onclick="openCase()">Открыть кейс ($5,000)</button>
-      <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;" id="caseLeft">Осталось кейсов сегодня: 3</div>
+      <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;" id="caseLeft">Осталось кейсов сегодня: 1000</div>
     </div>
   </div>
 
@@ -121,6 +128,6 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="game.js?v=13"></script>
+  <script src="game.js?v=14"></script>
 </body>
 </html>
