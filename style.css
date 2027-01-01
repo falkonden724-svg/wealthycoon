@@ -91,6 +91,10 @@ body {
   padding: 16px;
   margin-bottom: 14px;
 }
+.ref-card {
+  border-color: rgba(0, 230, 118, 0.35);
+  background: linear-gradient(145deg, rgba(0, 230, 118, 0.08), rgba(15, 20, 31, 0.9));
+}
 .stake-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .stake-img { width: 58px; height: 58px; border-radius: 14px; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.15); background: #0b0e14; }
 .stake-title { font-size: 16px; font-weight: 800; }
