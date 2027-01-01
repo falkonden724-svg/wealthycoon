@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Симулятор Миллионера</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="style.css?v=13" />
 </head>
 <body>
   <div class="header">
@@ -65,6 +65,16 @@
         </div>
       </div>
     </div>
+
+    <div class="card">
+      <div style="font-size:16px;font-weight:800;margin-bottom:6px;">💎 Реальные инвестиции в Telegram</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.45;margin-bottom:10px;">
+        Хочешь попробовать реальные деньги? Открой Telegram Wallet, покупай USDT, стейкай и инвестируй.
+      </div>
+      <a href="https://t.me/wallet" target="_blank" class="btn-wallet">🚀 Открыть Telegram Wallet</a>
+      <button class="btn-share" onclick="shareGame()" style="margin-top:10px;">📲 Пригласить друга (+$100,000)</button>
+      <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;" id="refInfo">Приглашено друзей: 0</div>
+    </div>
   </div>
 
   <div class="page" id="p-market">
@@ -78,12 +88,17 @@
   <div class="page" id="p-cases">
     <div class="card">
       <div style="font-size:16px;font-weight:800;margin-bottom:4px;">🎁 Кейсы</div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Открой кейс и получи случайный приз. 3 кейса в день.</div>
-      <div id="caseBox" style="text-align:center;padding:20px;">
-        <div style="font-size:64px;margin-bottom:10px;">📦</div>
-        <button class="btn-share" onclick="openCase()">Открыть кейс ($5,000)</button>
-        <div id="caseResult" style="margin-top:15px;font-size:14px;color:var(--gold);"></div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Крути рулетку и забирай приз. 3 кейса в день.</div>
+
+      <div class="roulette-wrap">
+        <div class="roulette-pointer"></div>
+        <div class="roulette-strip" id="rouletteStrip"></div>
       </div>
+
+      <div id="caseResult" class="case-result"></div>
+
+      <button class="btn-share" id="caseBtn" onclick="openCase()">Открыть кейс ($5,000)</button>
+      <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;" id="caseLeft">Осталось кейсов сегодня: 3</div>
     </div>
   </div>
 
@@ -97,35 +112,15 @@
     </div>
   </div>
 
-  <div class="page" id="p-wallet">
-    <div class="card">
-      <div style="font-size:17px;font-weight:800;margin-bottom:6px;">💎 Реальные инвестиции в Telegram</div>
-      <div style="font-size:13px;color:var(--muted);line-height:1.45;">
-        Хочешь попробовать реальные деньги? Открой Telegram Wallet, покупай USDT, стейкай и инвестируй в реальные активы.
-      </div>
-      <a href="https://t.me/wallet" target="_blank" class="btn-wallet">🚀 Открыть Telegram Wallet</a>
-    </div>
-
-    <div class="card">
-      <div style="font-size:16px;font-weight:800;margin-bottom:6px;">🎁 Бонус за друзей (+$100,000)</div>
-      <div style="font-size:13px;color:var(--muted);line-height:1.45;">
-        Перешли игру другу — ты получишь <b style="color:var(--green)">+$100,000</b>, а друг — <b style="color:var(--gold)">+$5,000</b>.
-      </div>
-      <button class="btn-share" onclick="shareGame()">📲 Пригласить друга (+$100,000)</button>
-      <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;" id="refInfo">Приглашено друзей: 0</div>
-    </div>
-  </div>
-
   <div class="nav">
     <button class="nbtn active" onclick="goTab('home', this)"><span>💎</span><span>Портфель</span></button>
     <button class="nbtn" onclick="goTab('market', this)"><span>🏪</span><span>Активы</span></button>
     <button class="nbtn" onclick="goTab('cases', this)"><span>🎁</span><span>Кейсы</span></button>
     <button class="nbtn" onclick="goTab('top', this)"><span>🏆</span><span>Топ</span></button>
-    <button class="nbtn" onclick="goTab('wallet', this)"><span>💎</span><span>Wallet</span></button>
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="game.js?v=12"></script>
+  <script src="game.js?v=13"></script>
 </body>
 </html>
