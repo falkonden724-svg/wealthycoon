@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Симулятор Миллионера</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="style.css?v=14" />
+  <link rel="stylesheet" href="style.css?v=15" />
 </head>
 <body>
   <div class="header">
@@ -17,7 +17,7 @@
   </div>
 
   <div class="page active" id="p-home">
-    <div class="hero">
+    <div class="hero glass">
       <div class="hero-top">Свободный баланс</div>
       <div class="hero-cash" id="cashVal">$1,000.00</div>
       <div class="pills">
@@ -26,7 +26,7 @@
       </div>
     </div>
 
-    <div class="card" id="dailyCard" style="display:none;">
+    <div class="card glass" id="dailyCard" style="display:none;">
       <div class="stake-head">
         <div style="font-size:32px;">🎁</div>
         <div>
@@ -38,16 +38,7 @@
       <button class="claim-btn" id="dailyBtn" onclick="claimDaily()">Забрать $1,000</button>
     </div>
 
-    <div class="card ref-card">
-      <div style="font-size:16px;font-weight:800;margin-bottom:4px;">🤝 Пригласи друга — получи $100,000</div>
-      <div style="font-size:12px;color:var(--muted);line-height:1.4;margin-bottom:10px;">
-        Друг заходит по твоей ссылке и получает <b style="color:var(--gold)">+$5,000</b>, а ты — <b style="color:var(--green)">+$100,000</b>.
-      </div>
-      <button class="btn-share" onclick="shareGame()">📲 Пригласить друга (+$100,000)</button>
-      <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;" id="refInfo">Приглашено друзей: 0</div>
-    </div>
-
-    <div class="card">
+    <div class="card glass">
       <div class="stake-head">
         <img src="image/usdt.png" class="stake-img" alt="USDT" />
         <div>
@@ -64,7 +55,7 @@
       <button class="claim-btn" id="claimBtn" onclick="withdrawStaking()">Забрать из пула ($0.00)</button>
     </div>
 
-    <div class="card">
+    <div class="card glass">
       <div class="goal-box">
         <img src="image/iphone.png" class="goal-img" alt="iPhone 18 Pro Max" />
         <div>
@@ -75,8 +66,8 @@
       </div>
     </div>
 
-    <div class="card">
-      <div style="font-size:16px;font-weight:800;margin-bottom:6px;">💎 Реальные инвестиции в Telegram</div>
+    <div class="card glass">
+      <div style="font-size:16px;font-weight:800;margin-bottom:6px;">💎 Реальные инвестиции</div>
       <div style="font-size:13px;color:var(--muted);line-height:1.45;margin-bottom:10px;">
         Хочешь попробовать реальные деньги? Открой Telegram Wallet, покупай USDT, стейкай и инвестируй.
       </div>
@@ -85,17 +76,17 @@
   </div>
 
   <div class="page" id="p-market">
-    <div class="card">
-      <div style="font-size:16px;font-weight:800;margin-bottom:4px;">🛍️ Активы, NFT и недвижимость</div>
+    <div class="card glass">
+      <div style="font-size:16px;font-weight:800;margin-bottom:4px;">🛍️ Активы</div>
       <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Покупай вещи, NFT и недвижимость — они увеличивают капитал и доход.</div>
       <div class="market-grid" id="marketGrid"></div>
     </div>
   </div>
 
   <div class="page" id="p-cases">
-    <div class="card">
+    <div class="card glass">
       <div style="font-size:16px;font-weight:800;margin-bottom:4px;">🎁 Кейсы</div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Крути рулетку и забирай приз. Лимит 1000 кейсов в день (для теста).</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Крути рулетку и забирай приз. Лимит 1000 в день (для теста).</div>
 
       <div class="roulette-wrap">
         <div class="roulette-pointer"></div>
@@ -109,10 +100,21 @@
     </div>
   </div>
 
+  <div class="page" id="p-friends">
+    <div class="card glass">
+      <div style="font-size:16px;font-weight:800;margin-bottom:4px;">🤝 Пригласи друга — получи $100,000</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.4;margin-bottom:10px;">
+        Друг заходит по твоей ссылке и получает <b style="color:var(--gold)">+$5,000</b>, а ты — <b style="color:var(--green)">+$100,000</b>.
+      </div>
+      <button class="btn-share" onclick="shareGame()">📲 Пригласить друга (+$100,000)</button>
+      <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;" id="refInfo">Приглашено друзей: 0</div>
+    </div>
+  </div>
+
   <div class="page" id="p-top">
-    <div class="card">
+    <div class="card glass">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <span style="font-size:16px;font-weight:800;">🏆 Мировой топ игроков</span>
+        <span style="font-size:16px;font-weight:800;">🏆 Мировой топ</span>
         <span style="font-size:12px;color:var(--gold);font-weight:700;" id="myPlace">Загрузка...</span>
       </div>
       <div id="lbContainer"></div>
@@ -123,11 +125,12 @@
     <button class="nbtn active" onclick="goTab('home', this)"><span>💎</span><span>Портфель</span></button>
     <button class="nbtn" onclick="goTab('market', this)"><span>🏪</span><span>Активы</span></button>
     <button class="nbtn" onclick="goTab('cases', this)"><span>🎁</span><span>Кейсы</span></button>
+    <button class="nbtn" onclick="goTab('friends', this)"><span>🤝</span><span>Друзья</span></button>
     <button class="nbtn" onclick="goTab('top', this)"><span>🏆</span><span>Топ</span></button>
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="game.js?v=14"></script>
+  <script src="game.js?v=15"></script>
 </body>
 </html>
