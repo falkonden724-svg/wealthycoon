@@ -78,10 +78,19 @@ const defaultSave = {
   lastTick: Date.now(),
   refs: 0,
   invitedBy: null,
-  owned: {}
+  owned: {},
+  lastDaily: 0,
+  streak: 0,
+  casesOpened: 0,
+  casesDate: ""
 };
 
 let save = JSON.parse(localStorage.getItem("millionaire_v6")) || defaultSave;
+if (!save.owned) save.owned = {};
+if (save.lastDaily === undefined) save.lastDaily = 0;
+if (save.streak === undefined) save.streak = 0;
+if (save.casesOpened === undefined) save.casesOpened = 0;
+if (save.casesDate === undefined) save.casesDate = "";
 
 async function checkReferral() {
   if (startParam.startsWith("ref_") && !save.invitedBy) {
@@ -293,6 +302,70 @@ function shareGame() {
   else window.open(tgShare, "_blank");
 }
 
+function claimDaily() {
+  const today = new Date().toDateString();
+  if (save.lastDaily === today) return;
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  if (save.lastDaily === yesterday) {
+    save.streak = Math.min(save.streak + 1, 7);
+  } else {
+    save.streak = 1;
+  }
+  save.lastDaily = today;
+  const rewards = [1000, 1000, 1000, 1000, 1000, 1000, 10000];
+  const reward = rewards[save.streak - 1] || 10000;
+  save.cash += reward;
+  persist();
+  updateScreen();
+  syncCloud(true);
+}
+
+function updateDailyUI() {
+  const card = document.getElementById("dailyCard");
+  const today = new Date().toDateString();
+  const can = save.lastDaily !== today;
+  card.style.display = "block";
+  const rewards = [1000, 1000, 1000, 1000, 1000, 1000, 10000];
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  const nextStreak = save.lastDaily === yesterday ? Math.min(save.streak + 1, 7) : 1;
+  const reward = rewards[nextStreak - 1] || 10000;
+  document.getElementById("dailyStreak").textContent = `День ${nextStreak} • ${fmtInt(reward)}`;
+  document.getElementById("dailyBtn").textContent = can ? `Забрать ${fmtInt(reward)}` : "Уже получено сегодня";
+  document.getElementById("dailyBtn").disabled = !can;
+}
+
+function openCase() {
+  const today = new Date().toDateString();
+  if (save.casesDate !== today) {
+    save.casesDate = today;
+    save.casesOpened = 0;
+  }
+  if (save.casesOpened >= 3) {
+    document.getElementById("caseResult").textContent = "Лимит 3 кейса в день. Приходи завтра!";
+    return;
+  }
+  if (save.cash < 5000) {
+    document.getElementById("caseResult").textContent = "Недостаточно средств ($5,000).";
+    return;
+  }
+  save.cash -= 5000;
+  save.casesOpened++;
+  const roll = Math.random();
+  let prize = 0;
+  let text = "";
+  if (roll < 0.60) { prize = 1000; text = "Мини-приз: $1,000"; }
+  else if (roll < 0.85) { prize = 4000; text = "Хороший приз: $4,000"; }
+  else if (roll < 0.97) { prize = 10000; text = "Крупный приз: $10,000"; }
+  else if (roll < 0.995) { prize = 50000; text = "Мега-приз: $50,000"; }
+  else { prize = 200000; text = "ДЖЕКПОТ: $200,000!"; }
+  save.cash += prize;
+  persist();
+  updateScreen();
+  syncCloud(true);
+  document.getElementById("caseResult").textContent = text;
+  document.getElementById("caseBox").querySelector("button").textContent = `Открыть кейс ($5,000) — осталось ${3 - save.casesOpened}`;
+}
+
 function updateScreen() {
   document.getElementById("cashVal").textContent = fmt(save.cash);
   document.getElementById("stakedVal").textContent = `🔒 В стейкинге: ${fmt(save.staked)}`;
@@ -312,6 +385,7 @@ function updateScreen() {
     nw < 100000 ? "🧠 Стратег" :
     nw < 1000000 ? "💎 Магнат" : "👑 Миллионер";
   document.getElementById("refInfo").textContent = `Приглашено друзей: ${save.refs || 0}`;
+  updateDailyUI();
 }
 
 setInterval(() => {
