@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=16" />
+  <link rel="stylesheet" href="style.css?v=17" />
 </head>
 <body>
   <div class="bg-glow"></div>
@@ -39,7 +39,7 @@
           <div class="wallet-sub">За первый переход в Telegram Wallet</div>
         </div>
       </div>
-      <a href="https://t.me/wallet" target="_blank" class="btn-wallet" onclick="claimWalletBonus(event)">🚀 Забрать бонус</a>
+      <a href="#" class="btn-wallet" onclick="openWallet(event)">🚀 Забрать бонус</a>
     </div>
 
     <div class="card glass" id="dailyCard" style="display:none;">
@@ -135,7 +135,7 @@
       <div style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px;">
         Открой Telegram Wallet, покупай USDT, стейкай и инвестируй в реальные активы. За первый переход — <b style="color:var(--gold)">+$200,000</b>.
       </div>
-      <a href="https://t.me/wallet" target="_blank" class="btn-wallet" onclick="claimWalletBonus(event)">🚀 Открыть Telegram Wallet (+$200,000)</a>
+      <a href="#" class="btn-wallet" onclick="openWallet(event)">🚀 Открыть Telegram Wallet (+$200,000)</a>
     </div>
   </div>
 
@@ -150,6 +150,6 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="game.js?v=16"></script>
+  <script src="game.js?v=17"></script>
 </body>
 </html>
