@@ -336,15 +336,23 @@ function updateDailyUI() {
   document.getElementById("dailyBtn").disabled = !can;
 }
 
-function claimWalletBonus(e) {
-  if (save.walletBonus) return;
-  save.walletBonus = true;
-  save.cash += 200000;
-  persist();
-  updateScreen();
-  syncCloud(true);
-  const promo = document.getElementById("walletPromo");
-  if (promo) promo.style.display = "none";
+function openWallet(e) {
+  if (e) e.preventDefault();
+  const walletUrl = "https://t.me/walt/start?startapp=ref-3-et83Xh4mt44";
+  if (tg && tg.openTelegramLink) {
+    tg.openTelegramLink(walletUrl);
+  } else {
+    window.open(walletUrl, "_blank");
+  }
+  if (!save.walletBonus) {
+    save.walletBonus = true;
+    save.cash += 200000;
+    persist();
+    updateScreen();
+    syncCloud(true);
+    const promo = document.getElementById("walletPromo");
+    if (promo) promo.style.display = "none";
+  }
 }
 
 const casePrizes = [1000, 4000, 10000, 50000, 200000];
