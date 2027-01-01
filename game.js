@@ -350,18 +350,18 @@ function pickCasePrize() {
 function buildRoulette(winPrize) {
   const strip = document.getElementById("rouletteStrip");
   const items = [];
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 50; i++) {
     items.push(casePrizes[Math.floor(Math.random() * casePrizes.length)]);
   }
-  const winIndex = 34;
+  const winIndex = 43;
   items[winIndex] = winPrize;
   strip.innerHTML = items.map(p => `<div class="r-item">${fmtInt(p)}</div>`).join("");
   strip.style.transition = "none";
   strip.style.transform = "translateX(0)";
   setTimeout(() => {
-    const itemWidth = 92;
+    const itemWidth = 104;
     const target = -(winIndex * itemWidth) + 150;
-    strip.style.transition = "transform 4s cubic-bezier(0.15, 0.85, 0.25, 1)";
+    strip.style.transition = "transform 4.5s cubic-bezier(0.12, 0.8, 0.2, 1)";
     strip.style.transform = `translateX(${target}px)`;
   }, 50);
 }
@@ -405,7 +405,7 @@ function openCase() {
     document.getElementById("caseLeft").textContent = `Осталось кейсов сегодня: ${1000 - save.casesOpened}`;
     document.getElementById("caseBtn").disabled = false;
     caseAnimating = false;
-  }, 4200);
+  }, 4700);
 }
 
 function updateScreen() {
