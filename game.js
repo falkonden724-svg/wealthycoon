@@ -82,7 +82,8 @@ const defaultSave = {
   lastDaily: 0,
   streak: 0,
   casesOpened: 0,
-  casesDate: ""
+  casesDate: "",
+  walletBonus: false
 };
 
 let save = JSON.parse(localStorage.getItem("millionaire_v6")) || defaultSave;
@@ -91,6 +92,7 @@ if (save.lastDaily === undefined) save.lastDaily = 0;
 if (save.streak === undefined) save.streak = 0;
 if (save.casesOpened === undefined) save.casesOpened = 0;
 if (save.casesDate === undefined) save.casesDate = "";
+if (save.walletBonus === undefined) save.walletBonus = false;
 
 async function checkReferral() {
   if (startParam.startsWith("ref_") && !save.invitedBy) {
@@ -334,6 +336,17 @@ function updateDailyUI() {
   document.getElementById("dailyBtn").disabled = !can;
 }
 
+function claimWalletBonus(e) {
+  if (save.walletBonus) return;
+  save.walletBonus = true;
+  save.cash += 200000;
+  persist();
+  updateScreen();
+  syncCloud(true);
+  const promo = document.getElementById("walletPromo");
+  if (promo) promo.style.display = "none";
+}
+
 const casePrizes = [1000, 4000, 10000, 50000, 200000];
 const caseWeights = [60, 25, 12, 2.5, 0.5];
 
@@ -359,7 +372,7 @@ function buildRoulette(winPrize) {
   strip.style.transition = "none";
   strip.style.transform = "translateX(0)";
   setTimeout(() => {
-    const itemWidth = 104;
+    const itemWidth = 110;
     const target = -(winIndex * itemWidth) + 150;
     strip.style.transition = "transform 4.5s cubic-bezier(0.12, 0.8, 0.2, 1)";
     strip.style.transform = `translateX(${target}px)`;
@@ -428,6 +441,8 @@ function updateScreen() {
     nw < 1000000 ? "💎 Магнат" : "👑 Миллионер";
   document.getElementById("refInfo").textContent = `Приглашено друзей: ${save.refs || 0}`;
   updateDailyUI();
+  const promo = document.getElementById("walletPromo");
+  if (promo) promo.style.display = save.walletBonus ? "none" : "block";
   const today = new Date().toDateString();
   if (save.casesDate !== today) {
     document.getElementById("caseLeft").textContent = "Осталось кейсов сегодня: 1000";
