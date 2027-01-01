@@ -375,8 +375,8 @@ function openCase() {
     save.casesDate = today;
     save.casesOpened = 0;
   }
-  if (save.casesOpened >= 3) {
-    document.getElementById("caseResult").textContent = "Лимит 3 кейса в день. Приходи завтра!";
+  if (save.casesOpened >= 1000) {
+    document.getElementById("caseResult").textContent = "Лимит 1000 кейсов в день. Приходи завтра!";
     return;
   }
   if (save.cash < 5000) {
@@ -402,7 +402,7 @@ function openCase() {
     syncCloud(true);
     document.getElementById("caseResult").textContent = `Ты выиграл ${fmtInt(prize)}!`;
     if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-    document.getElementById("caseLeft").textContent = `Осталось кейсов сегодня: ${3 - save.casesOpened}`;
+    document.getElementById("caseLeft").textContent = `Осталось кейсов сегодня: ${1000 - save.casesOpened}`;
     document.getElementById("caseBtn").disabled = false;
     caseAnimating = false;
   }, 4200);
@@ -430,9 +430,9 @@ function updateScreen() {
   updateDailyUI();
   const today = new Date().toDateString();
   if (save.casesDate !== today) {
-    document.getElementById("caseLeft").textContent = "Осталось кейсов сегодня: 3";
+    document.getElementById("caseLeft").textContent = "Осталось кейсов сегодня: 1000";
   } else {
-    document.getElementById("caseLeft").textContent = `Осталось кейсов сегодня: ${Math.max(0, 3 - save.casesOpened)}`;
+    document.getElementById("caseLeft").textContent = `Осталось кейсов сегодня: ${Math.max(0, 1000 - save.casesOpened)}`;
   }
 }
 
