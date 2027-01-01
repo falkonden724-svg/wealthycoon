@@ -5,9 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Симулятор Миллионера</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="style.css?v=15" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=16" />
 </head>
 <body>
+  <div class="bg-glow"></div>
+
   <div class="header">
     <div class="profile" onclick="changeNick()">
       <div class="avatar" id="uAvatar">И</div>
@@ -24,6 +29,17 @@
         <div class="pill" id="incomeRateVal">⚡ +$0.0000 / сек</div>
         <div class="pill gold" id="stakedVal">🔒 В стейкинге: $0.00</div>
       </div>
+    </div>
+
+    <div class="card glass wallet-promo" id="walletPromo">
+      <div class="wallet-promo-top">
+        <div class="wallet-icon">💎</div>
+        <div>
+          <div class="wallet-title">Бонус $200,000</div>
+          <div class="wallet-sub">За первый переход в Telegram Wallet</div>
+        </div>
+      </div>
+      <a href="https://t.me/wallet" target="_blank" class="btn-wallet" onclick="claimWalletBonus(event)">🚀 Забрать бонус</a>
     </div>
 
     <div class="card glass" id="dailyCard" style="display:none;">
@@ -64,14 +80,6 @@
           <div class="goal-sub">Накопи $1,500 со стейкинга и активов, чтобы купить флагман.</div>
         </div>
       </div>
-    </div>
-
-    <div class="card glass">
-      <div style="font-size:16px;font-weight:800;margin-bottom:6px;">💎 Реальные инвестиции</div>
-      <div style="font-size:13px;color:var(--muted);line-height:1.45;margin-bottom:10px;">
-        Хочешь попробовать реальные деньги? Открой Telegram Wallet, покупай USDT, стейкай и инвестируй.
-      </div>
-      <a href="https://t.me/wallet" target="_blank" class="btn-wallet">🚀 Открыть Telegram Wallet</a>
     </div>
   </div>
 
@@ -121,16 +129,27 @@
     </div>
   </div>
 
+  <div class="page" id="p-wallet">
+    <div class="card glass">
+      <div style="font-size:18px;font-weight:800;margin-bottom:8px;">💎 Реальные инвестиции</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px;">
+        Открой Telegram Wallet, покупай USDT, стейкай и инвестируй в реальные активы. За первый переход — <b style="color:var(--gold)">+$200,000</b>.
+      </div>
+      <a href="https://t.me/wallet" target="_blank" class="btn-wallet" onclick="claimWalletBonus(event)">🚀 Открыть Telegram Wallet (+$200,000)</a>
+    </div>
+  </div>
+
   <div class="nav">
     <button class="nbtn active" onclick="goTab('home', this)"><span>💎</span><span>Портфель</span></button>
     <button class="nbtn" onclick="goTab('market', this)"><span>🏪</span><span>Активы</span></button>
     <button class="nbtn" onclick="goTab('cases', this)"><span>🎁</span><span>Кейсы</span></button>
     <button class="nbtn" onclick="goTab('friends', this)"><span>🤝</span><span>Друзья</span></button>
     <button class="nbtn" onclick="goTab('top', this)"><span>🏆</span><span>Топ</span></button>
+    <button class="nbtn" onclick="goTab('wallet', this)"><span>💎</span><span>Wallet</span></button>
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="game.js?v=15"></script>
+  <script src="game.js?v=16"></script>
 </body>
 </html>
