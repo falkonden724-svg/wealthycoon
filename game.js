@@ -126,14 +126,14 @@ const catalog = [
 
 const cryptoList = [
   { id: "gram", name: "Gram", ticker: "GRAM", price: 0.671, apy: 13.7, color: "#38bdf8" },
-  { id: "btc", name: "Bitcoin", ticker: "BTC", price: 46914.33, apy: 0, color: "#f7931a" },
-  { id: "xaut", name: "Золото", ticker: "XAUT", price: 3544.21, apy: 0, color: "#d4af37" },
+  { id: "btc", name: "Bitcoin", ticker: "BTC", price: 46914.33, apy: 1.5, color: "#f7931a" },
+  { id: "xaut", name: "Золото", ticker: "XAUT", price: 3544.21, apy: 1.0, color: "#d4af37" },
   { id: "eth", name: "Ethereum", ticker: "ETH", price: 1524.30, apy: 4.37, color: "#627eea" },
   { id: "trx", name: "TRON", ticker: "TRX", price: 0.283, apy: 13.7, color: "#ff0013" },
   { id: "sol", name: "Solana", ticker: "SOL", price: 57.41, apy: 4.8, color: "#9945ff" },
-  { id: "lit", name: "Lighter", ticker: "LIT", price: 2.314, apy: 0, color: "#9ca3af" },
-  { id: "adi", name: "ADI", ticker: "ADI", price: 6.83, apy: 0, color: "#6366f1" },
-  { id: "tac", name: "TAC", ticker: "TAC", price: 0.000274, apy: 0, color: "#a855f7" },
+  { id: "lit", name: "Lighter", ticker: "LIT", price: 2.314, apy: 1.0, color: "#9ca3af" },
+  { id: "adi", name: "ADI", ticker: "ADI", price: 6.83, apy: 1.0, color: "#6366f1" },
+  { id: "tac", name: "TAC", ticker: "TAC", price: 0.000274, apy: 1.0, color: "#a855f7" },
   { id: "mon", name: "Monad", ticker: "MON", price: 0.00867, apy: 13.51, color: "#8b5cf6" }
 ];
 
@@ -313,31 +313,95 @@ function renderMarket() {
 function renderCrypto() {
   document.getElementById("cryptoList").innerHTML = cryptoList.map(c => {
     const qty = save.crypto[c.id] || 0;
-    return `<div class="crypto-item">
+    return `<div class="crypto-item" onclick="openCryptoModal('${c.id}')">
       <div class="crypto-left">
         <div class="crypto-icon" style="background:${c.color};">${c.ticker[0]}</div>
         <div>
           <div class="crypto-name">${c.name}</div>
-          <div class="crypto-ticker">${c.ticker} ${c.apy > 0 ? `• ${c.apy}% ГОДОВЫХ` : ""}</div>
+          <div class="crypto-ticker">${c.ticker} • ${c.apy}% годовых</div>
         </div>
       </div>
       <div class="crypto-right">
         <div class="crypto-price">$${c.price < 1 ? c.price.toFixed(5) : c.price.toLocaleString("en-US", {maximumFractionDigits:2})}</div>
         <div class="crypto-apy">${qty > 0 ? `У тебя: ${qty} шт.` : ""}</div>
-        <button class="crypto-buy" onclick="buyCrypto('${c.id}')">Купить</button>
       </div>
     </div>`;
   }).join("");
 }
 
-function buyCrypto(id) {
+let currentCryptoId = null;
+let cryptoHistory = {};
+
+function openCryptoModal(id) {
+  currentCryptoId = id;
   const c = cryptoList.find(x => x.id === id);
   if (!c) return;
-  const price = c.price;
-  if (save.cash < price) return;
-  save.cash -= price;
-  save.crypto[id] = (save.crypto[id] || 0) + 1;
+  const qty = save.crypto[id] || 0;
+  const modal = document.getElementById("cryptoModal");
+  document.getElementById("cryptoModalTitle").textContent = c.name + " (" + c.ticker + ")";
+  document.getElementById("cryptoModalPrice").textContent = "Цена: $" + (c.price < 1 ? c.price.toFixed(5) : c.price.toLocaleString("en-US", {maximumFractionDigits:2}));
+  document.getElementById("cryptoModalOwn").textContent = "У тебя: " + qty + " шт.";
+  document.getElementById("cryptoBuyInput").value = "";
+  modal.classList.add("show");
+  drawCryptoChart(id);
+}
+
+function closeCryptoModal() {
+  document.getElementById("cryptoModal").classList.remove("show");
+}
+
+function drawCryptoChart(id) {
+  const c = cryptoList.find(x => x.id === id);
+  if (!c) return;
+  const box = document.getElementById("cryptoChart");
+  const points = [];
+  let price = c.price;
+  for (let i = 0; i < 24; i++) {
+    price = price * (0.98 + Math.random() * 0.04);
+    points.push(price);
+  }
+  const max = Math.max(...points);
+  const min = Math.min(...points);
+  const w = 340;
+  const h = 120;
+  const path = points.map((p, i) => {
+    const x = (i / (points.length - 1)) * w;
+    const y = h - ((p - min) / (max - min || 1)) * (h - 20) - 10;
+    return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+  box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <path d="${path}" fill="none" stroke="#00e676" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+function buyCryptoFromModal() {
+  const id = currentCryptoId;
+  const c = cryptoList.find(x => x.id === id);
+  if (!c) return;
+  const qty = parseInt(document.getElementById("cryptoBuyInput").value, 10);
+  if (!qty || qty <= 0) return;
+  const cost = qty * c.price;
+  if (save.cash < cost) return;
+  save.cash -= cost;
+  save.crypto[id] = (save.crypto[id] || 0) + qty;
   persist();
+  closeCryptoModal();
+  renderCrypto();
+  updateScreen();
+  syncCloud(true);
+}
+
+function sellCryptoFromModal() {
+  const id = currentCryptoId;
+  const c = cryptoList.find(x => x.id === id);
+  if (!c) return;
+  const qty = parseInt(document.getElementById("cryptoBuyInput").value, 10);
+  const owned = save.crypto[id] || 0;
+  if (!qty || qty <= 0 || qty > owned) return;
+  save.crypto[id] = owned - qty;
+  save.cash += qty * c.price;
+  persist();
+  closeCryptoModal();
   renderCrypto();
   updateScreen();
   syncCloud(true);
