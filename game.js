@@ -368,26 +368,49 @@ function pickCasePrize() {
   return casePrizes[0];
 }
 
+let caseAnimating = false;
+
 function buildRoulette(winPrize) {
   const strip = document.getElementById("rouletteStrip");
+  const wrap = strip.parentElement;
+  const winIndex = 43;
+  const itemWidth = 110; // 100px item + 10px gap
   const items = [];
   for (let i = 0; i < 50; i++) {
     items.push(casePrizes[Math.floor(Math.random() * casePrizes.length)]);
   }
-  const winIndex = 43;
   items[winIndex] = winPrize;
-  strip.innerHTML = items.map(p => `<div class="r-item">${fmtInt(p)}</div>`).join("");
+  strip.innerHTML = items.map((p, i) => `<div class="r-item" data-i="${i}">${fmtInt(p)}</div>`).join("");
   strip.style.transition = "none";
   strip.style.transform = "translateX(0)";
+  strip.querySelectorAll(".r-item.win").forEach(el => el.classList.remove("win"));
+
   setTimeout(() => {
-    const itemWidth = 110;
-    const target = -(winIndex * itemWidth) + 150;
+    const wrapWidth = wrap.clientWidth;
+    const centerOffset = wrapWidth / 2;
+    const target = -(winIndex * itemWidth) - (100 / 2) + centerOffset;
     strip.style.transition = "transform 4.5s cubic-bezier(0.12, 0.8, 0.2, 1)";
     strip.style.transform = `translateX(${target}px)`;
   }, 50);
+
+  return winIndex;
 }
 
-let caseAnimating = false;
+function showWinEffects(prize) {
+  const strip = document.getElementById("rouletteStrip");
+  const winEl = strip.querySelector('.r-item[data-i="43"]');
+  if (winEl) winEl.classList.add("win");
+  const burst = document.getElementById("winBurst");
+  burst.classList.remove("show");
+  void burst.offsetWidth;
+  burst.classList.add("show");
+  const res = document.getElementById("caseResult");
+  res.textContent = `🎉 ВЫИГРЫШ: ${fmtInt(prize)}!`;
+  res.classList.add("win");
+  if (tg && tg.HapticFeedback) {
+    tg.HapticFeedback.notificationOccurred("success");
+  }
+}
 
 function openCase() {
   if (caseAnimating) return;
@@ -407,7 +430,9 @@ function openCase() {
 
   caseAnimating = true;
   document.getElementById("caseBtn").disabled = true;
-  document.getElementById("caseResult").textContent = "Крутим...";
+  const res = document.getElementById("caseResult");
+  res.textContent = "Крутим...";
+  res.classList.remove("win");
   save.cash -= 5000;
   save.casesOpened++;
   const prize = pickCasePrize();
@@ -421,12 +446,11 @@ function openCase() {
     persist();
     updateScreen();
     syncCloud(true);
-    document.getElementById("caseResult").textContent = `Ты выиграл ${fmtInt(prize)}!`;
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+    showWinEffects(prize);
     document.getElementById("caseLeft").textContent = `Осталось кейсов сегодня: ${1000 - save.casesOpened}`;
     document.getElementById("caseBtn").disabled = false;
     caseAnimating = false;
-  }, 4700);
+  }, 4600);
 }
 
 function updateScreen() {
