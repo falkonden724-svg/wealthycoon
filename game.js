@@ -79,6 +79,7 @@ const defaultSave = {
   refs: 0,
   invitedBy: null,
   owned: {},
+  crypto: {},
   lastDaily: 0,
   streak: 0,
   casesOpened: 0,
@@ -88,6 +89,7 @@ const defaultSave = {
 
 let save = JSON.parse(localStorage.getItem("millionaire_v6")) || defaultSave;
 if (!save.owned) save.owned = {};
+if (!save.crypto) save.crypto = {};
 if (save.lastDaily === undefined) save.lastDaily = 0;
 if (save.streak === undefined) save.streak = 0;
 if (save.casesOpened === undefined) save.casesOpened = 0;
@@ -119,8 +121,20 @@ const catalog = [
   { id: "usdt_node", name: "VIP Пул USDT", basePrice: 3500, yieldSec: 0.008, img: "image/usdt.png", tag: "Стейкинг • +$0.008/сек" },
   { id: "nft_punk", name: "Редкая NFT #042", basePrice: 10000, yieldSec: 0.025, emoji: "👾", tag: "NFT • +$0.025/сек" },
   { id: "flat", name: "Студия под сдачу", basePrice: 35000, yieldSec: 0.10, emoji: "🏢", tag: "Недвижимость • +$0.10/сек" },
-  { id: "car", name: "Спорткар GT", basePrice: 90000, yieldSec: 0.30, emoji: "🏎️", tag: "Люкс • +$0.30/сек" },
   { id: "villa", name: "Вилла у океана", basePrice: 350000, yieldSec: 1.40, emoji: "🏝️", tag: "Недвижимость • +$1.40/сек" }
+];
+
+const cryptoList = [
+  { id: "gram", name: "Gram", ticker: "GRAM", price: 0.671, apy: 13.7, color: "#38bdf8" },
+  { id: "btc", name: "Bitcoin", ticker: "BTC", price: 46914.33, apy: 0, color: "#f7931a" },
+  { id: "xaut", name: "Золото", ticker: "XAUT", price: 3544.21, apy: 0, color: "#d4af37" },
+  { id: "eth", name: "Ethereum", ticker: "ETH", price: 1524.30, apy: 4.37, color: "#627eea" },
+  { id: "trx", name: "TRON", ticker: "TRX", price: 0.283, apy: 13.7, color: "#ff0013" },
+  { id: "sol", name: "Solana", ticker: "SOL", price: 57.41, apy: 4.8, color: "#9945ff" },
+  { id: "lit", name: "Lighter", ticker: "LIT", price: 2.314, apy: 0, color: "#9ca3af" },
+  { id: "adi", name: "ADI", ticker: "ADI", price: 6.83, apy: 0, color: "#6366f1" },
+  { id: "tac", name: "TAC", ticker: "TAC", price: 0.000274, apy: 0, color: "#a855f7" },
+  { id: "mon", name: "Monad", ticker: "MON", price: 0.00867, apy: 13.51, color: "#8b5cf6" }
 ];
 
 const fallbackBots = [
@@ -140,11 +154,29 @@ function fmtInt(n) { return "$" + Math.round(n).toLocaleString("en-US"); }
 function getItemPrice(item) { return Math.round(item.basePrice * Math.pow(1.25, save.owned[item.id] || 0)); }
 function getAssetsIncomeSec() { return catalog.reduce((s, it) => s + it.yieldSec * (save.owned[it.id] || 0), 0); }
 function getStakingIncomeSec() { return save.staked * 0.000001; }
+function getCryptoIncomeSec() {
+  let total = 0;
+  for (const c of cryptoList) {
+    const qty = save.crypto[c.id] || 0;
+    if (qty > 0 && c.apy > 0) {
+      total += qty * c.price * (c.apy / 100 / 365 / 86400);
+    }
+  }
+  return total;
+}
+
+function getCryptoValue() {
+  let total = 0;
+  for (const c of cryptoList) {
+    total += (save.crypto[c.id] || 0) * c.price;
+  }
+  return total;
+}
 
 function getTotalNetWorth() {
   let assetsVal = 0;
   for (const it of catalog) assetsVal += it.basePrice * (save.owned[it.id] || 0);
-  return save.cash + save.staked + assetsVal;
+  return save.cash + save.staked + assetsVal + getCryptoValue();
 }
 
 function persist() {
@@ -156,6 +188,7 @@ const elapsedSec = Math.min(28800, Math.max(0, (Date.now() - save.lastTick) / 10
 if (elapsedSec > 5) {
   save.staked += getStakingIncomeSec() * elapsedSec;
   save.cash += getAssetsIncomeSec() * elapsedSec;
+  save.cash += getCryptoIncomeSec() * elapsedSec;
 }
 
 let lastCloudSync = 0;
@@ -182,6 +215,7 @@ async function syncCloud(force = false) {
         if ((cloud.lastTick || 0) > (save.lastTick || 0)) {
           save = Object.assign({}, defaultSave, cloud);
           if (!save.owned) save.owned = {};
+          if (!save.crypto) save.crypto = {};
           persist();
           updateScreen();
         }
@@ -207,6 +241,7 @@ async function forceLoadCloud() {
       if (data.save && typeof data.save === "object") {
         save = Object.assign({}, defaultSave, data.save);
         if (!save.owned) save.owned = {};
+        if (!save.crypto) save.crypto = {};
         persist();
         updateScreen();
       }
@@ -220,6 +255,7 @@ function goTab(id, btn) {
   document.getElementById("p-" + id).classList.add("active");
   btn.classList.add("active");
   if (id === "market") renderMarket();
+  if (id === "crypto") renderCrypto();
   if (id === "top") renderTop();
 }
 
@@ -272,6 +308,39 @@ function renderMarket() {
     const visual = item.img ? `<img src="${item.img}" class="m-img" alt="${item.name}" />` : `<div class="m-emoji">${item.emoji}</div>`;
     return `<div class="m-item"><div>${visual}<div class="m-name">${item.name} ${cnt > 0 ? `(${cnt})` : ""}</div><div class="m-yield">${item.tag}</div></div><button class="m-buy" ${can ? "" : "disabled"} onclick="buyItem('${item.id}')">Купить ${fmtInt(price)}</button></div>`;
   }).join("");
+}
+
+function renderCrypto() {
+  document.getElementById("cryptoList").innerHTML = cryptoList.map(c => {
+    const qty = save.crypto[c.id] || 0;
+    return `<div class="crypto-item">
+      <div class="crypto-left">
+        <div class="crypto-icon" style="background:${c.color};">${c.ticker[0]}</div>
+        <div>
+          <div class="crypto-name">${c.name}</div>
+          <div class="crypto-ticker">${c.ticker} ${c.apy > 0 ? `• ${c.apy}% ГОДОВЫХ` : ""}</div>
+        </div>
+      </div>
+      <div class="crypto-right">
+        <div class="crypto-price">$${c.price < 1 ? c.price.toFixed(5) : c.price.toLocaleString("en-US", {maximumFractionDigits:2})}</div>
+        <div class="crypto-apy">${qty > 0 ? `У тебя: ${qty} шт.` : ""}</div>
+        <button class="crypto-buy" onclick="buyCrypto('${c.id}')">Купить</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function buyCrypto(id) {
+  const c = cryptoList.find(x => x.id === id);
+  if (!c) return;
+  const price = c.price;
+  if (save.cash < price) return;
+  save.cash -= price;
+  save.crypto[id] = (save.crypto[id] || 0) + 1;
+  persist();
+  renderCrypto();
+  updateScreen();
+  syncCloud(true);
 }
 
 async function renderTop() {
@@ -481,7 +550,7 @@ function openCase() {
 function updateScreen() {
   document.getElementById("cashVal").textContent = fmt(save.cash);
   document.getElementById("stakedVal").textContent = `🔒 В стейкинге: ${fmt(save.staked)}`;
-  const totalSec = getStakingIncomeSec() + getAssetsIncomeSec();
+  const totalSec = getStakingIncomeSec() + getAssetsIncomeSec() + getCryptoIncomeSec();
   document.getElementById("incomeRateVal").textContent = `⚡ +$${totalSec.toFixed(4)} / сек`;
   document.getElementById("st100").disabled = save.cash < 100;
   document.getElementById("st500").disabled = save.cash < 500;
@@ -509,10 +578,10 @@ function updateScreen() {
 }
 
 setInterval(() => {
-  const sInc = getStakingIncomeSec(), aInc = getAssetsIncomeSec();
-  if (sInc > 0 || aInc > 0) {
+  const sInc = getStakingIncomeSec(), aInc = getAssetsIncomeSec(), cInc = getCryptoIncomeSec();
+  if (sInc > 0 || aInc > 0 || cInc > 0) {
     save.staked += sInc;
-    save.cash += aInc;
+    save.cash += aInc + cInc;
     persist();
     updateScreen();
     syncCloud(false);
