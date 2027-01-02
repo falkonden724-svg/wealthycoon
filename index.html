@@ -159,7 +159,20 @@
     <button class="nbtn" onclick="goTab('top', this)"><span>🏆</span><span>Топ</span></button>
     <button class="nbtn" onclick="goTab('wallet', this)"><span>💎</span><span>Wallet</span></button>
   </div>
-
+  <div class="crypto-modal" id="cryptoModal">
+    <div class="crypto-modal-box">
+      <div class="crypto-modal-title" id="cryptoModalTitle">Монета</div>
+      <div id="cryptoModalPrice" style="font-size:14px;color:var(--muted);margin-bottom:6px;"></div>
+      <div id="cryptoModalOwn" style="font-size:13px;color:var(--green);margin-bottom:10px;"></div>
+      <div class="crypto-chart" id="cryptoChart"></div>
+      <input class="crypto-modal-input" id="cryptoBuyInput" type="number" placeholder="Количество монет" />
+      <div class="crypto-modal-row">
+        <button class="crypto-modal-btn buy" onclick="buyCryptoFromModal()">Купить</button>
+        <button class="crypto-modal-btn sell" onclick="sellCryptoFromModal()">Продать</button>
+      </div>
+      <button class="crypto-modal-btn cancel" style="width:100%;margin-top:8px;" onclick="closeCryptoModal()">Закрыть</button>
+    </div>
+  </div>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="game.js?v=23"></script>
