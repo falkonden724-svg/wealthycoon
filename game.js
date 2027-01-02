@@ -688,4 +688,18 @@ function updateScreen() {
 }
 
 setInterval(() => {
-  const sInc = getStakingIncomeSec(),
+  const sInc = getStakingIncomeSec(), aInc = getAssetsIncomeSec(), cInc = getCryptoIncomeSec();
+  if (sInc > 0 || aInc > 0 || cInc > 0) {
+    save.staked += sInc;
+    save.cash += aInc + cInc;
+    persist();
+    updateScreen();
+    syncCloud(false);
+  }
+}, 1000);
+
+updateScreen();
+setTimeout(async () => {
+  await forceLoadCloud();
+  syncCloud(true);
+}, 1200);
