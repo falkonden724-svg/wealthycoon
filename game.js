@@ -117,11 +117,11 @@ async function checkReferral() {
 setTimeout(checkReferral, 800);
 
 const catalog = [
-  { id: "iphone", name: "iPhone 18 Pro Max", basePrice: 1500, yieldSec: 0.003, img: "image/iphone.png", tag: "Статус • +$0.003/сек" },
-  { id: "usdt_node", name: "VIP Пул USDT", basePrice: 3500, yieldSec: 0.008, img: "image/usdt.png", tag: "Стейкинг • +$0.008/сек" },
-  { id: "nft_punk", name: "Редкая NFT #042", basePrice: 10000, yieldSec: 0.025, emoji: "👾", tag: "NFT • +$0.025/сек" },
-  { id: "flat", name: "Студия под сдачу", basePrice: 35000, yieldSec: 0.10, emoji: "🏢", tag: "Недвижимость • +$0.10/сек" },
-  { id: "villa", name: "Вилла у океана", basePrice: 350000, yieldSec: 1.40, emoji: "🏝️", tag: "Недвижимость • +$1.40/сек" }
+  { id: "iphone", name: "iPhone 18 Pro Max", basePrice: 1500, yieldSec: 0.003, img: "image/iphone.png", tag: "Статус • +$0.003/сек", group: "items" },
+  { id: "usdt_node", name: "VIP Пул USDT", basePrice: 3500, yieldSec: 0.008, img: "image/usdt.png", tag: "Стейкинг • +$0.008/сек", group: "items" },
+  { id: "nft_punk", name: "Редкая NFT #042", basePrice: 10000, yieldSec: 0.025, emoji: "👾", tag: "NFT • +$0.025/сек", group: "items" },
+  { id: "flat", name: "Студия под сдачу", basePrice: 35000, yieldSec: 0.10, emoji: "🏢", tag: "Недвижимость • +$0.10/сек", group: "realty" },
+  { id: "villa", name: "Вилла у океана", basePrice: 350000, yieldSec: 1.40, emoji: "🏝️", tag: "Недвижимость • +$1.40/сек", group: "realty" }
 ];
 
 const cryptoList = [
@@ -254,9 +254,19 @@ function goTab(id, btn) {
   document.querySelectorAll(".nbtn").forEach(b => b.classList.remove("active"));
   document.getElementById("p-" + id).classList.add("active");
   btn.classList.add("active");
-  if (id === "market") renderMarket();
-  if (id === "crypto") renderCrypto();
+  if (id === "assets") {
+    renderCrypto();
+    renderMarketGroup("realty", "realtyGrid");
+    renderMarketGroup("items", "itemsGrid");
+  }
   if (id === "top") renderTop();
+}
+
+function switchAssetTab(group, btn) {
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll(".asset-section").forEach(s => s.classList.remove("active"));
+  document.getElementById("asset-" + group).classList.add("active");
 }
 
 function stakeUSDT(amount) {
@@ -295,13 +305,15 @@ function buyItem(id) {
   save.owned[id] = (save.owned[id] || 0) + 1;
   if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
   persist();
-  renderMarket();
+  renderMarketGroup(item.group, item.group === "realty" ? "realtyGrid" : "itemsGrid");
   updateScreen();
   syncCloud(true);
 }
 
-function renderMarket() {
-  document.getElementById("marketGrid").innerHTML = catalog.map(item => {
+function renderMarketGroup(group, gridId) {
+  const grid = document.getElementById(gridId);
+  if (!grid) return;
+  grid.innerHTML = catalog.filter(i => i.group === group).map(item => {
     const cnt = save.owned[item.id] || 0;
     const price = getItemPrice(item);
     const can = save.cash >= price;
@@ -313,7 +325,7 @@ function renderMarket() {
 function renderCrypto() {
   document.getElementById("cryptoList").innerHTML = cryptoList.map(c => {
     const qty = save.crypto[c.id] || 0;
-    return `<div class="crypto-item" onclick="openCryptoModal('${c.id}')">
+    return `<div class="crypto-item">
       <div class="crypto-left">
         <div class="crypto-icon" style="background:${c.color};">${c.ticker[0]}</div>
         <div>
@@ -324,25 +336,24 @@ function renderCrypto() {
       <div class="crypto-right">
         <div class="crypto-price">$${c.price < 1 ? c.price.toFixed(5) : c.price.toLocaleString("en-US", {maximumFractionDigits:2})}</div>
         <div class="crypto-apy">${qty > 0 ? `У тебя: ${qty} шт.` : ""}</div>
+        <button class="crypto-chart-btn" onclick="openCryptoModal('${c.id}')">📈 График</button>
       </div>
     </div>`;
   }).join("");
 }
 
 let currentCryptoId = null;
-let cryptoHistory = {};
 
 function openCryptoModal(id) {
   currentCryptoId = id;
   const c = cryptoList.find(x => x.id === id);
   if (!c) return;
   const qty = save.crypto[id] || 0;
-  const modal = document.getElementById("cryptoModal");
   document.getElementById("cryptoModalTitle").textContent = c.name + " (" + c.ticker + ")";
   document.getElementById("cryptoModalPrice").textContent = "Цена: $" + (c.price < 1 ? c.price.toFixed(5) : c.price.toLocaleString("en-US", {maximumFractionDigits:2}));
   document.getElementById("cryptoModalOwn").textContent = "У тебя: " + qty + " шт.";
   document.getElementById("cryptoBuyInput").value = "";
-  modal.classList.add("show");
+  document.getElementById("cryptoModal").classList.add("show");
   drawCryptoChart(id);
 }
 
@@ -354,24 +365,36 @@ function drawCryptoChart(id) {
   const c = cryptoList.find(x => x.id === id);
   if (!c) return;
   const box = document.getElementById("cryptoChart");
-  const points = [];
+  const candles = [];
   let price = c.price;
-  for (let i = 0; i < 24; i++) {
-    price = price * (0.98 + Math.random() * 0.04);
-    points.push(price);
+  for (let i = 0; i < 20; i++) {
+    const open = price;
+    const close = price * (0.97 + Math.random() * 0.06);
+    const high = Math.max(open, close) * (1 + Math.random() * 0.02);
+    const low = Math.min(open, close) * (1 - Math.random() * 0.02);
+    candles.push({ open, close, high, low });
+    price = close;
   }
-  const max = Math.max(...points);
-  const min = Math.min(...points);
+  const max = Math.max(...candles.map(k => k.high));
+  const min = Math.min(...candles.map(k => k.low));
   const w = 340;
-  const h = 120;
-  const path = points.map((p, i) => {
-    const x = (i / (points.length - 1)) * w;
-    const y = h - ((p - min) / (max - min || 1)) * (h - 20) - 10;
-    return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
-  }).join(" ");
-  box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
-    <path d="${path}" fill="none" stroke="#00e676" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>`;
+  const h = 150;
+  const step = w / candles.length;
+  let svg = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">`;
+  candles.forEach((k, i) => {
+    const x = i * step + step / 2;
+    const yHigh = h - ((k.high - min) / (max - min || 1)) * (h - 20) - 10;
+    const yLow = h - ((k.low - min) / (max - min || 1)) * (h - 20) - 10;
+    const yOpen = h - ((k.open - min) / (max - min || 1)) * (h - 20) - 10;
+    const yClose = h - ((k.close - min) / (max - min || 1)) * (h - 20) - 10;
+    const color = k.close >= k.open ? "#00e676" : "#ef4444";
+    const bodyTop = Math.min(yOpen, yClose);
+    const bodyHeight = Math.max(2, Math.abs(yClose - yOpen));
+    svg += `<line x1="${x}" y1="${yHigh}" x2="${x}" y2="${yLow}" stroke="${color}" stroke-width="1.2"/>`;
+    svg += `<rect x="${x - step * 0.3}" y="${bodyTop}" width="${step * 0.6}" height="${bodyHeight}" fill="${color}" rx="1"/>`;
+  });
+  svg += `</svg>`;
+  box.innerHTML = svg;
 }
 
 function buyCryptoFromModal() {
