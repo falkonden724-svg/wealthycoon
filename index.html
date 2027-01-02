@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=21" />
+  <link rel="stylesheet" href="style.css?v=22" />
 </head>
 <body>
   <div class="bg-image" id="bgImage"></div>
@@ -91,6 +91,14 @@
     </div>
   </div>
 
+  <div class="page" id="p-crypto">
+    <div class="card glass">
+      <div style="font-size:16px;font-weight:800;margin-bottom:4px;">🪙 Крипта</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Покупай монеты и получай маленький процент. Курсы как в кошельке.</div>
+      <div id="cryptoList"></div>
+    </div>
+  </div>
+
   <div class="page" id="p-cases">
     <div class="card glass">
       <div style="font-size:16px;font-weight:800;margin-bottom:4px;">🎁 Кейсы</div>
@@ -145,6 +153,7 @@
   <div class="nav">
     <button class="nbtn active" onclick="goTab('home', this)"><span>💎</span><span>Портфель</span></button>
     <button class="nbtn" onclick="goTab('market', this)"><span>🏪</span><span>Активы</span></button>
+    <button class="nbtn" onclick="goTab('crypto', this)"><span>🪙</span><span>Крипта</span></button>
     <button class="nbtn" onclick="goTab('cases', this)"><span>🎁</span><span>Кейсы</span></button>
     <button class="nbtn" onclick="goTab('friends', this)"><span>🤝</span><span>Друзья</span></button>
     <button class="nbtn" onclick="goTab('top', this)"><span>🏆</span><span>Топ</span></button>
@@ -153,6 +162,6 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="game.js?v=21"></script>
+  <script src="game.js?v=22"></script>
 </body>
 </html>
