@@ -30,11 +30,11 @@ body {
   position: fixed;
   inset: 0;
   z-index: -3;
-  background-image: url('image/fon.png');
+  background-image: url('image/fon1.png');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  filter: brightness(0.55) saturate(1.1);
+  filter: brightness(0.5) saturate(1.1);
   pointer-events: none;
 }
 .bg-image::after {
@@ -186,7 +186,6 @@ body {
 .m-buy:active { transform: scale(0.96); }
 .m-buy:disabled { background: #1e2536; color: #64748b; box-shadow: none; }
 
-/* Кейсы */
 .roulette-stage { position: relative; }
 .roulette-wrap {
   position: relative;
