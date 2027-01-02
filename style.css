@@ -17,12 +17,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 body {
-  background-color: #05070c;
-  background-image: url('image/fon.png');
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-  background-repeat: no-repeat;
+  background: #05070c;
   color: var(--text);
   padding: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px) + 62px) 14px calc(var(--tg-safe-area-inset-bottom, 0px) + 104px);
   max-width: 500px;
@@ -31,25 +26,32 @@ body {
   position: relative;
   overflow-x: hidden;
 }
-body::before {
-  content: "";
+.bg-image {
   position: fixed;
   inset: 0;
-  background: linear-gradient(180deg, rgba(5, 7, 12, 0.55) 0%, rgba(5, 7, 12, 0.82) 60%, rgba(5, 7, 12, 0.95) 100%);
-  z-index: -2;
+  z-index: -3;
+  background-image: url('image/fon.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: brightness(0.55) saturate(1.1);
   pointer-events: none;
+}
+.bg-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5,7,12,0.35) 0%, rgba(5,7,12,0.75) 55%, rgba(5,7,12,0.95) 100%);
 }
 .bg-glow {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: -1;
+  z-index: -2;
   background:
-    radial-gradient(circle at 12% 0%, rgba(0, 230, 118, 0.22) 0%, transparent 40%),
+    radial-gradient(circle at 12% 0%, rgba(0, 230, 118, 0.20) 0%, transparent 40%),
     radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
     radial-gradient(circle at 50% 100%, rgba(168, 85, 247, 0.16) 0%, transparent 50%);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
 }
 .glass {
   background: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
@@ -184,15 +186,27 @@ body::before {
 .m-buy:active { transform: scale(0.96); }
 .m-buy:disabled { background: #1e2536; color: #64748b; box-shadow: none; }
 
+/* Кейсы */
+.roulette-stage { position: relative; }
 .roulette-wrap {
   position: relative;
   overflow: hidden;
   border-radius: 20px;
   border: 1px solid var(--border);
-  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(0,0,0,0.5));
+  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(0,0,0,0.55));
   height: 112px;
   margin-bottom: 14px;
 }
+.roulette-wrap::before, .roulette-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 48px;
+  z-index: 2;
+  pointer-events: none;
+}
+.roulette-wrap::before { left: 0; background: linear-gradient(90deg, rgba(5,7,12,0.9), transparent); }
+.roulette-wrap::after { right: 0; background: linear-gradient(270deg, rgba(5,7,12,0.9), transparent); }
 .roulette-pointer {
   position: absolute;
   top: 0;
@@ -201,7 +215,7 @@ body::before {
   width: 3px;
   background: var(--gold);
   z-index: 3;
-  box-shadow: 0 0 14px var(--gold);
+  box-shadow: 0 0 16px var(--gold);
 }
 .roulette-strip {
   display: flex;
@@ -222,6 +236,32 @@ body::before {
   font-size: 14px;
   font-weight: 800;
   color: var(--gold);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.r-item.win {
+  box-shadow: 0 0 0 2px var(--gold), 0 0 30px rgba(255, 213, 79, 0.7);
+  transform: scale(1.04);
+  color: #fff;
+  background: linear-gradient(145deg, rgba(255,213,79,0.35), rgba(255,213,79,0.12));
+}
+.win-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.3);
+  font-size: 64px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.win-burst.show {
+  animation: burst 1.1s ease-out;
+}
+@keyframes burst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+  25% { opacity: 1; transform: translate(-50%, -50%) scale(1.6) rotate(-8deg); }
+  55% { opacity: 1; transform: translate(-50%, -50%) scale(1.2) rotate(6deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.2) rotate(0deg); }
 }
 .case-result {
   text-align: center;
@@ -230,6 +270,16 @@ body::before {
   color: var(--gold);
   min-height: 24px;
   margin-bottom: 10px;
+}
+.case-result.win {
+  font-size: 22px;
+  text-shadow: 0 0 24px rgba(255, 213, 79, 0.8);
+  animation: pop 0.5s ease;
+}
+@keyframes pop {
+  0% { transform: scale(0.7); opacity: 0; }
+  60% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
 }
 
 .lb-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.06); margin-bottom: 8px; border: 1px solid transparent; }
