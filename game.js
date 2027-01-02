@@ -162,7 +162,7 @@ let lastCloudSync = 0;
 async function syncCloud(force = false) {
   if (!db) return;
   const now = Date.now();
-  if (!force && now - lastCloudSync < 12000) return;
+  if (!force && now - lastCloudSync < 5000) return;
   lastCloudSync = now;
   try {
     const docRef = db.collection("players").doc(userId);
@@ -177,11 +177,22 @@ async function syncCloud(force = false) {
         updateScreen();
         await docRef.update({ pendingRefs: 0 });
       }
+      if (data.save && typeof data.save === "object") {
+        // подтягиваем сохранение из Firebase, если там новее
+        const cloud = data.save;
+        if ((cloud.lastTick || 0) > (save.lastTick || 0)) {
+          save = Object.assign({}, defaultSave, cloud);
+          if (!save.owned) save.owned = {};
+          persist();
+          updateScreen();
+        }
+      }
     }
     await docRef.set({
       name: userName,
       total: Math.round(getTotalNetWorth()),
       refs: save.refs || 0,
+      save: save,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
   } catch (e) {}
