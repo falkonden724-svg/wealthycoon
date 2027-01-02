@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=23" />
+  <link rel="stylesheet" href="style.css?v=24" />
 </head>
 <body>
   <div class="bg-image" id="bgImage"></div>
@@ -83,19 +83,26 @@
     </div>
   </div>
 
-  <div class="page" id="p-market">
+  <div class="page" id="p-assets">
     <div class="card glass">
-      <div style="font-size:16px;font-weight:800;margin-bottom:4px;">🛍️ Активы</div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Покупай вещи, NFT и недвижимость — они увеличивают капитал и доход.</div>
-      <div class="market-grid" id="marketGrid"></div>
-    </div>
-  </div>
+      <div style="font-size:16px;font-weight:800;margin-bottom:8px;">🛍️ Активы</div>
+      <div class="chips">
+        <button class="chip active" onclick="switchAssetTab('crypto', this)">🪙 Крипта</button>
+        <button class="chip" onclick="switchAssetTab('realty', this)">🏢 Недвижимость</button>
+        <button class="chip" onclick="switchAssetTab('items', this)">📱 Вещи и NFT</button>
+      </div>
 
-  <div class="page" id="p-crypto">
-    <div class="card glass">
-      <div style="font-size:16px;font-weight:800;margin-bottom:4px;">🪙 Крипта</div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Покупай и продавай монеты. Все приносят минимум 1% годовых.</div>
-      <div id="cryptoList"></div>
+      <div id="asset-crypto" class="asset-section active">
+        <div id="cryptoList"></div>
+      </div>
+
+      <div id="asset-realty" class="asset-section">
+        <div class="market-grid" id="realtyGrid"></div>
+      </div>
+
+      <div id="asset-items" class="asset-section">
+        <div class="market-grid" id="itemsGrid"></div>
+      </div>
     </div>
   </div>
 
@@ -152,13 +159,13 @@
 
   <div class="nav">
     <button class="nbtn active" onclick="goTab('home', this)"><span>💎</span><span>Портфель</span></button>
-    <button class="nbtn" onclick="goTab('market', this)"><span>🏪</span><span>Активы</span></button>
-    <button class="nbtn" onclick="goTab('crypto', this)"><span>🪙</span><span>Крипта</span></button>
+    <button class="nbtn" onclick="goTab('assets', this)"><span>🏪</span><span>Активы</span></button>
     <button class="nbtn" onclick="goTab('cases', this)"><span>🎁</span><span>Кейсы</span></button>
     <button class="nbtn" onclick="goTab('friends', this)"><span>🤝</span><span>Друзья</span></button>
     <button class="nbtn" onclick="goTab('top', this)"><span>🏆</span><span>Топ</span></button>
     <button class="nbtn" onclick="goTab('wallet', this)"><span>💎</span><span>Wallet</span></button>
   </div>
+
   <div class="crypto-modal" id="cryptoModal">
     <div class="crypto-modal-box">
       <div class="crypto-modal-title" id="cryptoModalTitle">Монета</div>
@@ -173,8 +180,9 @@
       <button class="crypto-modal-btn cancel" style="width:100%;margin-top:8px;" onclick="closeCryptoModal()">Закрыть</button>
     </div>
   </div>
+
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="game.js?v=23"></script>
+  <script src="game.js?v=24"></script>
 </body>
 </html>
