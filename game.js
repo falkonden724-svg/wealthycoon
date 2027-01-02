@@ -125,16 +125,16 @@ const catalog = [
 ];
 
 const cryptoList = [
-  { id: "gram", name: "Gram", ticker: "GRAM", price: 0.671, apy: 13.7, color: "#38bdf8" },
-  { id: "btc", name: "Bitcoin", ticker: "BTC", price: 46914.33, apy: 1.5, color: "#f7931a" },
-  { id: "xaut", name: "Золото", ticker: "XAUT", price: 3544.21, apy: 1.0, color: "#d4af37" },
-  { id: "eth", name: "Ethereum", ticker: "ETH", price: 1524.30, apy: 4.37, color: "#627eea" },
-  { id: "trx", name: "TRON", ticker: "TRX", price: 0.283, apy: 13.7, color: "#ff0013" },
-  { id: "sol", name: "Solana", ticker: "SOL", price: 57.41, apy: 4.8, color: "#9945ff" },
-  { id: "lit", name: "Lighter", ticker: "LIT", price: 2.314, apy: 1.0, color: "#9ca3af" },
-  { id: "adi", name: "ADI", ticker: "ADI", price: 6.83, apy: 1.0, color: "#6366f1" },
-  { id: "tac", name: "TAC", ticker: "TAC", price: 0.000274, apy: 1.0, color: "#a855f7" },
-  { id: "mon", name: "Monad", ticker: "MON", price: 0.00867, apy: 13.51, color: "#8b5cf6" }
+  { id: "gram", name: "Gram", ticker: "GRAM", price: 0.671, apy: 13.7, color: "#38bdf8", img: "image/gram.png" },
+  { id: "btc", name: "Bitcoin", ticker: "BTC", price: 46914.33, apy: 1.5, color: "#f7931a", img: "image/btc.png" },
+  { id: "xaut", name: "Золото", ticker: "XAUT", price: 3544.21, apy: 1.0, color: "#d4af37", img: "image/xaut.png" },
+  { id: "eth", name: "Ethereum", ticker: "ETH", price: 1524.30, apy: 4.37, color: "#627eea", img: "image/eth.png" },
+  { id: "trx", name: "TRON", ticker: "TRX", price: 0.283, apy: 13.7, color: "#ff0013", img: "image/trx.png" },
+  { id: "sol", name: "Solana", ticker: "SOL", price: 57.41, apy: 4.8, color: "#9945ff", img: "image/sol.png" },
+  { id: "lit", name: "Lighter", ticker: "LIT", price: 2.314, apy: 1.0, color: "#9ca3af", img: "image/lit.png" },
+  { id: "adi", name: "ADI", ticker: "ADI", price: 6.83, apy: 1.0, color: "#6366f1", img: "image/adi.png" },
+  { id: "tac", name: "TAC", ticker: "TAC", price: 0.000274, apy: 1.0, color: "#a855f7", img: "image/tac.png" },
+  { id: "mon", name: "Monad", ticker: "MON", price: 0.00867, apy: 13.51, color: "#8b5cf6", img: "image/mon.png" }
 ];
 
 const fallbackBots = [
@@ -325,9 +325,15 @@ function renderMarketGroup(group, gridId) {
 function renderCrypto() {
   document.getElementById("cryptoList").innerHTML = cryptoList.map(c => {
     const qty = save.crypto[c.id] || 0;
+    const change = c.change || 0;
+    const changeClass = change >= 0 ? "up" : "down";
+    const changeText = change >= 0 ? `▲ ${change.toFixed(2)}%` : `▼ ${Math.abs(change).toFixed(2)}%`;
+    const iconHtml = c.img
+      ? `<img src="${c.img}" onerror="this.style.display='none';this.parentElement.innerHTML='${c.ticker[0]}';" />`
+      : c.ticker[0];
     return `<div class="crypto-item">
       <div class="crypto-left">
-        <div class="crypto-icon" style="background:${c.color};">${c.ticker[0]}</div>
+        <div class="crypto-icon" style="background:${c.img ? 'transparent' : c.color};">${iconHtml}</div>
         <div>
           <div class="crypto-name">${c.name}</div>
           <div class="crypto-ticker">${c.ticker} • ${c.apy}% годовых</div>
@@ -335,12 +341,24 @@ function renderCrypto() {
       </div>
       <div class="crypto-right">
         <div class="crypto-price">$${c.price < 1 ? c.price.toFixed(5) : c.price.toLocaleString("en-US", {maximumFractionDigits:2})}</div>
+        <div class="crypto-change ${changeClass}">${changeText}</div>
         <div class="crypto-apy">${qty > 0 ? `У тебя: ${qty} шт.` : ""}</div>
         <button class="crypto-chart-btn" onclick="openCryptoModal('${c.id}')">📈 График</button>
       </div>
     </div>`;
   }).join("");
 }
+
+setInterval(() => {
+  for (const c of cryptoList) {
+    const change = (Math.random() - 0.5) * 5;
+    c.price = c.price * (1 + change / 100);
+    c.change = change;
+  }
+  if (document.getElementById("p-assets").classList.contains("active")) {
+    renderCrypto();
+  }
+}, 3000);
 
 let currentCryptoId = null;
 
@@ -355,30 +373,35 @@ function openCryptoModal(id) {
   document.getElementById("cryptoBuyInput").value = "";
   document.getElementById("cryptoModal").classList.add("show");
   drawCryptoChart(id);
+  if (window._cryptoChartInterval) clearInterval(window._cryptoChartInterval);
+  window._cryptoChartInterval = setInterval(() => {
+    if (document.getElementById("cryptoModal").classList.contains("show")) {
+      drawCryptoChart(id);
+    }
+  }, 3000);
 }
 
 function closeCryptoModal() {
   document.getElementById("cryptoModal").classList.remove("show");
+  if (window._cryptoChartInterval) clearInterval(window._cryptoChartInterval);
 }
 
 function drawCryptoChart(id) {
   const c = cryptoList.find(x => x.id === id);
   if (!c) return;
   const box = document.getElementById("cryptoChart");
-  const candles = [];
-  let price = c.price;
-  for (let i = 0; i < 20; i++) {
-    const open = price;
-    const close = price * (0.97 + Math.random() * 0.06);
-    const high = Math.max(open, close) * (1 + Math.random() * 0.02);
-    const low = Math.min(open, close) * (1 - Math.random() * 0.02);
-    candles.push({ open, close, high, low });
-    price = close;
-  }
+  if (!c.history) c.history = [];
+  c.history.push(c.price);
+  if (c.history.length > 24) c.history.shift();
+  const candles = c.history.map((p, i) => {
+    const open = i === 0 ? p : c.history[i - 1];
+    const close = p;
+    return { open, close, high: Math.max(open, close) * 1.01, low: Math.min(open, close) * 0.99 };
+  });
   const max = Math.max(...candles.map(k => k.high));
   const min = Math.min(...candles.map(k => k.low));
   const w = 340;
-  const h = 150;
+  const h = 200;
   const step = w / candles.length;
   let svg = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">`;
   candles.forEach((k, i) => {
@@ -665,18 +688,4 @@ function updateScreen() {
 }
 
 setInterval(() => {
-  const sInc = getStakingIncomeSec(), aInc = getAssetsIncomeSec(), cInc = getCryptoIncomeSec();
-  if (sInc > 0 || aInc > 0 || cInc > 0) {
-    save.staked += sInc;
-    save.cash += aInc + cInc;
-    persist();
-    updateScreen();
-    syncCloud(false);
-  }
-}, 1000);
-
-updateScreen();
-setTimeout(async () => {
-  await forceLoadCloud();
-  syncCloud(true);
-}, 1200);
+  const sInc = getStakingIncomeSec(),
