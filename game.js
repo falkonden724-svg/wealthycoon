@@ -178,7 +178,6 @@ async function syncCloud(force = false) {
         await docRef.update({ pendingRefs: 0 });
       }
       if (data.save && typeof data.save === "object") {
-        // подтягиваем сохранение из Firebase, если там новее
         const cloud = data.save;
         if ((cloud.lastTick || 0) > (save.lastTick || 0)) {
           save = Object.assign({}, defaultSave, cloud);
@@ -195,6 +194,23 @@ async function syncCloud(force = false) {
       save: save,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
+  } catch (e) {}
+}
+
+async function forceLoadCloud() {
+  if (!db) return;
+  try {
+    const docRef = db.collection("players").doc(userId);
+    const snap = await docRef.get();
+    if (snap.exists) {
+      const data = snap.data();
+      if (data.save && typeof data.save === "object") {
+        save = Object.assign({}, defaultSave, data.save);
+        if (!save.owned) save.owned = {};
+        persist();
+        updateScreen();
+      }
+    }
   } catch (e) {}
 }
 
@@ -504,4 +520,7 @@ setInterval(() => {
 }, 1000);
 
 updateScreen();
-setTimeout(() => syncCloud(true), 1200);
+setTimeout(async () => {
+  await forceLoadCloud();
+  syncCloud(true);
+}, 1200);
